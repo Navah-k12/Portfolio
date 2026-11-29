@@ -132,8 +132,8 @@ SECCIONES.forEach(s => {
   w.append(h, sb, g); t.appendChild(w); cuerpo.appendChild(t);
   const s = el("section", "sec sobre"); s.id = "sobre-mi"; s.dataset.tema = "sobre";
   const w2 = el("div", "wrap sec-grid"), fig = el("figure", "retrato rv");
-  if (PERFIL.foto) { const im = el("img"); im.src = PERFIL.foto; im.alt = PERFIL.nombre; fig.appendChild(im); } else { fig.classList.add("vacio"); fig.appendChild(el("span", "", PERFIL.corto.split(" ").map(x => x[0]).join(""))); }
-  const tx = el("div"); const h2 = el("h2", "rv", "Sobre mí"); const nm = el("p", "rol rv", PERFIL.nombre); const p = el("p", "bio rv", SOBRE_MI); nm.style.setProperty("--d", ".1s"); p.style.setProperty("--d", ".2s");
+  if (PERFIL.foto) { const im = el("img"); im.src = PERFIL.foto; im.alt = PERFIL.apodo; fig.appendChild(im); } else { fig.classList.add("vacio"); fig.appendChild(el("span", "", PERFIL.apodo[0])); }
+  const tx = el("div"); const h2 = el("h2", "rv", "Sobre mí"); const nm = el("p", "rol rv", PERFIL.apodo); const p = el("p", "bio rv", SOBRE_MI); nm.style.setProperty("--d", ".1s"); p.style.setProperty("--d", ".2s");
   const lema = el("blockquote", "lema rv", PERFIL.lema); lema.style.setProperty("--d", ".3s");
   const box = el("div", "links rv"); box.style.setProperty("--d", ".25s");
   PERFIL.links.forEach(l => { const a = el("a", l.icono ? "ico" : "", l.icono ? null : l.texto); a.href = l.url; if (l.icono) { a.setAttribute("aria-label", l.texto); a.title = l.texto; const im = el("img"); im.src = l.icono; im.alt = ""; a.appendChild(im); } if (!l.url.startsWith("mailto")) { a.target = "_blank"; a.rel = "noopener"; } box.appendChild(a); });
