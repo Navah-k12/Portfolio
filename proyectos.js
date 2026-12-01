@@ -79,7 +79,7 @@ const TECNOLOGIAS = [
 ];
 
 // Texto de "Sobre mí"
-const SOBRE_MI = "Hola, soy Bryan Navarrete. Me gusta el ámbito relacionado con las tecnologías, escuchar música mientras trabajo o realizo mis actividades diarias, hacer deporte e ir a la playa. No temo adaptarme a nuevos aprendizajes para seguir avanzando.";
+const SOBRE_MI = "Hola, soy Bryan Navarrete. Me gusta el ámbito relacionado con las tecnologías, escuchar música mientras trabajo o realizo mis actividades diarias, hacer deporte e ir a la playa. En mis tiempos libres trabajo en proyectos personales, como videojuegos o apps móviles y web, para alcanzar mis metas. No temo adaptarme a nuevos aprendizajes para seguir avanzando.";
 
 // Iconos de las tecnologías (skillicons.dev en icons/sk/; los que no existen allí, de svgl.app en icons/)
 const ICONOS = {".NET": "icons/sk/dotnet.svg", "C#": "icons/sk/cs.svg", "Kotlin": "icons/sk/kotlin.svg", "JavaScript": "icons/sk/js.svg", "TypeScript": "icons/sk/ts.svg", "HTML / CSS": "icons/sk/html.svg", "Jetpack Compose": "icons/sk/kotlin.svg", "Kotlin Multiplatform": "icons/sk/kotlin.svg", "Unity": "icons/sk/unity.svg", "Prisma ORM": "icons/sk/prisma.svg", "MySQL": "icons/sk/mysql.svg", "SQL Server": "icons/sql-server.svg", "Git": "icons/sk/git.svg", "GitHub": "icons/sk/github.svg", "Android Studio": "icons/sk/androidstudio.svg", "VS Code": "icons/sk/vscode.svg", "Blender": "icons/sk/blender.svg", "Figma": "icons/sk/figma.svg", "Ubuntu": "icons/sk/ubuntu.svg", "Windows": "icons/sk/windows.svg", "Claude Code": "icons/claude-code.svg", "Gemini": "icons/gemini.svg", "Open Code": "icons/opencode-dark.svg",
