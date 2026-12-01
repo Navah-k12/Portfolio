@@ -17,10 +17,22 @@ function iniciar() {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { hero.classList.add("sin-3d"); document.documentElement.classList.remove("rc"); return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setClearColor(0x02030a);
+  // ---- AJUSTES DEL AMBIENTE (infierno). Cambia estos números a mano. ----
+  const COLOR_BASE = 0x1a0b05,      // color del fondo y de la niebla. Deben ser el mismo, o se ve una franja
+        NIEBLA = .011,              // densidad de la niebla (más alto = más neblina)
+        CIELO_POS = [0, 8, -6],     // dónde brilla la abertura del cielo, respecto al final de la escalera (x, y, z)
+        CIELO_HALO = 0xff6a10,      // naranja del halo grande del cielo
+        CIELO_NUCLEO = 0xffb347,    // centro brillante de la abertura
+        CIELO_FUERZA = 1,           // brillo del cielo (0 = apagado)
+        CIELO_ANCHO = 40,           // más alto = abertura más estrecha
+        FONDO_LUZ = 0xff8a2a, FONDO_INT = 160, FONDO_POS = [0, 4, -8], // luz naranja de la abertura: color, fuerza, sitio (respecto al final de la escalera)
+        LAVA_Y = -6,                // altura donde reaparecen las brasas al subir
+        BRASA_NARANJA = 0xff7a1a, BRASA_ROJO = 0xff2a0a, BRASA_VEL = .35; // brasas: colores y velocidad al subir
+  renderer.setClearColor(COLOR_BASE);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true; // sombras: los escalones se dan sombra entre sí
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x050a18, 0.014);
+  scene.fog = new THREE.FogExp2(COLOR_BASE, NIEBLA); // niebla marrón oscura, mismo color que el fondo
   const cam = new THREE.PerspectiveCamera(48, 1, .1, 160);
   let t = 0, T0 = performance.now(); // t = segundos desde que carga la página (reloj real)
 
@@ -44,12 +56,15 @@ function iniciar() {
   plan.push({ tipo: "puerta" });
   { let z = 0, y = 0; plan.forEach((p, i) => { const d = TAM[p.tipo].d; if (i) { z -= (TAM[plan[i - 1].tipo].d + d) / 2; y += SUBE; } p.pos = [0, y, z]; p.orden = i; }); }
 
-  const OFF = new THREE.Color(0xb8bfd0), AZUL = new THREE.Color(0x0b1226);
+  const OFF = new THREE.Color(0xb9a89a), OSC = new THREE.Color(0x1a0d08); // piedra gris cálido (sin azul) y tono apagado de las decoraciones
 
   // ---- Luces: poca luz. Cada descanso trae la suya, que se enciende al elegirlo. ----
-  scene.add(new THREE.HemisphereLight(0x6f90d8, 0x10141f, 1.3));
-  const sol = new THREE.DirectionalLight(0x9db4ff, 1.8); sol.position.set(-4, 7, 5); scene.add(sol);
-  const borde = new THREE.DirectionalLight(0x6a7fb0, .9); borde.position.set(5, 1, -6); scene.add(borde);
+  scene.add(new THREE.HemisphereLight(0x5a2410, 0x1a0805, .3)); // hemisferio muy suave y cálido, sin azul
+  const sol = new THREE.DirectionalLight(0xff7a2a, 2.8); // sol principal naranja, con sombras
+  sol.target.position.set(0, 7, -26); sol.position.set(-12, 28, -11); scene.add(sol, sol.target); // misma dirección de antes, apuntando al centro de la escalera
+  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0004; sol.shadow.normalBias = .03;
+  Object.assign(sol.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 70 }); // cubre toda la escalera
+  const borde = new THREE.DirectionalLight(0xc0200f, .9); borde.position.set(5, 1, -6); scene.add(borde); // relleno rojo, sin sombra
 
   // ---- Ruido para que la piedra parezca piedra (sin modelos externos) ----
   const h3 = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
@@ -105,10 +120,10 @@ function iniciar() {
   const geoPeq = [0, 1, 2].map(s => bloque(TAM.pequeno.w, TAM.pequeno.h, TAM.pequeno.d, TAM.pequeno.prof, s * 3.7 + 1));
   plan.forEach((p, i) => {
     const T = TAM[p.tipo], pz = { g: new THREE.Group(), base: new THREE.Vector3(...p.pos), t: 0, h: 0, c: 1, vis: 0, ap: 0, desde: .4 + p.orden * PASO, orden: p.orden, k: -1, bob: 0 };
-    if (p.tipo === "pequeno") { const m = new THREE.Mesh(geoPeq[i % 3], p.cola ? matCola : matPeq); pz.g.add(m); }
+    if (p.tipo === "pequeno") { const m = new THREE.Mesh(geoPeq[i % 3], p.cola ? matCola : matPeq); m.castShadow = m.receiveShadow = true; pz.g.add(m); }
     else if (p.tipo === "descanso") {
       const P = PASOS[p.k], color = new THREE.Color(P.color), mat = roca(OFF.clone(), color.clone(), .12);
-      const m = new THREE.Mesh(bloque(T.w, T.h, T.d, T.prof, p.k * 5.3 + 1), mat); m.userData.i = p.k; pz.g.add(m); mallas.push(m);
+      const m = new THREE.Mesh(bloque(T.w, T.h, T.d, T.prof, p.k * 5.3 + 1), mat); m.castShadow = m.receiveShadow = true; m.userData.i = p.k; pz.g.add(m); mallas.push(m);
       const luz = new THREE.PointLight(color, 0, 10, 2); luz.position.set(0, 2.8, 2); pz.g.add(luz);
       const rt = rotulo("0" + (p.k + 1) + "  " + P.nombre.toUpperCase(), P.color); rt.position.set(-(T.w / 2 + 2), 1.1, 0); pz.g.add(rt);
       Object.assign(pz, { mat, luz, color, k: p.k, fase: p.k * 1.7, bob: .05, decoMats: [], tick: null }); items[p.k] = pz;
@@ -254,13 +269,13 @@ function iniciar() {
     };
   })();
   // 5 · Tecnología: un chip que gira
-  { const it = items[4], m = new THREE.MeshBasicMaterial({ color: 0x1d4a55 }), grp = new THREE.Group(), pin = new THREE.BoxGeometry(.08, .05, .2);
-    grp.add(new THREE.Mesh(new THREE.BoxGeometry(1.2, .14, 1.2), new THREE.MeshStandardMaterial({ color: 0x182234, roughness: .55, metalness: .5 })));
+  { const it = items[4], m = new THREE.MeshBasicMaterial({ color: 0x55301d }), grp = new THREE.Group(), pin = new THREE.BoxGeometry(.08, .05, .2);
+    grp.add(new THREE.Mesh(new THREE.BoxGeometry(1.2, .14, 1.2), new THREE.MeshStandardMaterial({ color: 0x2a1a14, roughness: .55, metalness: .5 })));
     const nucleo = new THREE.Mesh(new THREE.BoxGeometry(.5, .04, .5), m); nucleo.position.y = .09; grp.add(nucleo);
     for (let k = 0; k < 5; k++) [-1, 1].forEach(s => { const a = new THREE.Mesh(pin, m); a.position.set(-.4 + k * .2, 0, s * .7); grp.add(a); const b = new THREE.Mesh(pin, m); b.rotation.y = Math.PI / 2; b.position.set(s * .7, 0, -.4 + k * .2); grp.add(b); });
     it.g.add(grp); it.decoMats.push(m); it.tick = (tt, dt) => { grp.rotation.set(.45, grp.rotation.y + dt * .6, 0); grp.position.y = 1.1 + Math.sin(tt * 1.2) * .08; }; }
   // 6 · Sobre mí: una figura humana sencilla
-  { const it = items[5], m = new THREE.MeshStandardMaterial({ color: 0x2a2f45, roughness: .6 }), grp = new THREE.Group(); it.azul = new THREE.Color(0x2a2f45);
+  { const it = items[5], m = new THREE.MeshStandardMaterial({ color: 0x45302a, roughness: .6 }), grp = new THREE.Group(); it.osc = new THREE.Color(0x45302a);
     const parte = (geo, x, y, rz) => { const p = new THREE.Mesh(geo, m); p.position.set(x, y, 0); p.rotation.z = rz || 0; grp.add(p); };
     parte(new THREE.IcosahedronGeometry(.22, 1), 0, 1.78); parte(new THREE.CapsuleGeometry(.24, .62, 4, 8), 0, 1.2);
     parte(new THREE.CapsuleGeometry(.08, .62, 4, 6), -.38, 1.17, .16); parte(new THREE.CapsuleGeometry(.08, .62, 4, 6), .38, 1.17, -.16);
@@ -289,9 +304,38 @@ function iniciar() {
     const f = Math.random(); m.position.set((Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 8), yFin * f - 3 + Math.random() * 8, 10 + (zFin - 10) * f);
     m.rotation.set(Math.random() * 6, Math.random() * 6, 0); m.userData.v = (Math.random() - .5) * .6; m.userData.f = Math.random() * 6; scene.add(m); esc.push(m);
   }
-  const polvo = (() => { const n = 320, p = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const f = Math.random(); p[k * 3] = (Math.random() - .5) * 26; p[k * 3 + 1] = yFin * f - 5 + Math.random() * 12; p[k * 3 + 2] = 12 + (zFin - 12) * f; }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3));
-    const pt = new THREE.Points(g, new THREE.PointsMaterial({ size: .06, map: puntoTex, color: 0x7aa2ff, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(pt); return pt; })();
+  // Brasas: puntos naranjas y rojos que suben despacio (se mueven en ambiente(), más abajo)
+  const polvo = (() => { const n = 320, p = new Float32Array(n * 3), col = new Float32Array(n * 3), vel = new Float32Array(n), ca = new THREE.Color(BRASA_NARANJA), cb = new THREE.Color(BRASA_ROJO), c = new THREE.Color();
+    for (let k = 0; k < n; k++) { const f = Math.random(); p[k * 3] = (Math.random() - .5) * 26; p[k * 3 + 1] = yFin * f - 5 + Math.random() * 12; p[k * 3 + 2] = 12 + (zFin - 12) * f; c.copy(ca).lerp(cb, Math.random()); col.set([c.r, c.g, c.b], k * 3); vel[k] = .5 + Math.random(); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    const pt = new THREE.Points(g, new THREE.PointsMaterial({ size: .08, map: puntoTex, vertexColors: true, transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending })); pt.userData.vel = vel; scene.add(pt); return pt; })();
+
+  // ---- Ambiente infierno: cielo con abertura naranja y luz del fondo ----
+  const punta = new THREE.Vector3(CIELO_POS[0], yFin + CIELO_POS[1], zFin + CIELO_POS[2]); // punto del cielo donde termina la escalera
+  const cielo = new THREE.Mesh(new THREE.SphereGeometry(120, 32, 16), new THREE.ShaderMaterial({ // esfera que sigue a la cámara: casi negra, con un halo naranja en la abertura
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { uBase: { value: new THREE.Color(COLOR_BASE) }, uHalo: { value: new THREE.Color(CIELO_HALO) }, uNucleo: { value: new THREE.Color(CIELO_NUCLEO) }, uDir: { value: new THREE.Vector3(0, 0, -1) }, uFuerza: { value: CIELO_FUERZA }, uAncho: { value: CIELO_ANCHO } },
+    vertexShader: "varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform vec3 uBase, uHalo, uNucleo, uDir; uniform float uFuerza, uAncho; varying vec3 vD;
+      void main(){
+        vec3 d = normalize(vD); float c = max(dot(d, normalize(uDir)), 0.0), alto = smoothstep(-.12, .06, d.y); // alto: sin brillo bajo el horizonte, para que la lava lejana se funda con el fondo
+        float halo = pow(c, uAncho) * alto, amplio = pow(c, uAncho * .2) * .22 * alto, nucleo = pow(c, uAncho * 12.0) * alto;
+        gl_FragColor = vec4(uBase + (uHalo * (halo * 1.1 + amplio) + uNucleo * nucleo * 1.6) * uFuerza, 1.0);
+        #include <colorspace_fragment>
+      }`
+  }));
+  cielo.renderOrder = -10; cielo.frustumCulled = false; scene.add(cielo);
+
+  const luzFondo = new THREE.PointLight(FONDO_LUZ, FONDO_INT, 0, 2); luzFondo.position.set(FONDO_POS[0], yFin + FONDO_POS[1], zFin + FONDO_POS[2]); scene.add(luzFondo); // sin sombra
+
+  // Cada cuadro: el cielo sigue a la cámara y las brasas suben
+  const ambiente = dt => {
+    cielo.position.copy(cam.position); cielo.material.uniforms.uDir.value.copy(punta).sub(cam.position);
+    if (reducir) return;
+    const P = polvo.geometry.attributes.position, vel = polvo.userData.vel;
+    for (let i = 0; i < P.count; i++) { let y = P.getY(i) + dt * BRASA_VEL * vel[i]; if (y > yFin + 8) y = LAVA_Y; P.setY(i, y); }
+    P.needsUpdate = true;
+  };
 
   // ---- Secciones: se abren como panel sobre el inicio. landing.js ya las construyó en <main>. ----
   const secs = PASOS.map(p => document.getElementById(p.id));
@@ -398,7 +442,7 @@ function iniciar() {
     if (mueve) { mueve = false; const h = golpe(); if (h !== hov) { hov = h; cv.classList.toggle("sobre", h >= 0); } }
     const k = reducir ? 1 : 1 - Math.exp(-dt * 2.8), ka = reducir ? 1 : 1 - Math.exp(-dt * 7), kc = reducir ? 1 : 1 - Math.exp(-dt * 5);
     camPos.lerp(tPos, k); camMira.lerp(tMira, k);
-    cam.position.set(camPos.x + (reducir ? 0 : px * .7), camPos.y + (reducir ? 0 : py * .35), camPos.z); cam.lookAt(camMira);
+    cam.position.set(camPos.x + (reducir ? 0 : px * .7), camPos.y + (reducir ? 0 : py * .35), camPos.z); cam.lookAt(camMira); ambiente(dt);
     const panel = sel >= 0 && sel < N;
     todos.forEach(pz => {
       const esPuerta = pz === puerta, destino = esPuerta ? (sel < 0 || sel === PUERTA) : (!panel || sel === pz.k);   // con un panel abierto, todo lo demás se va
@@ -413,7 +457,7 @@ function iniciar() {
       it.g.position.y += (reducir ? 0 : Math.sin(t * .8 + it.fase) * it.bob) + it.h * .2 + it.t * .12;
       it.mat.color.copy(OFF).lerp(it.color, eff * .45); it.mat.emissiveIntensity = .12 + eff * .4;
       it.luz.intensity = eff * 34 * it.vis;
-      tmp.copy(it.azul || AZUL).lerp(it.color, eff); it.decoMats.forEach(m => m.color.copy(tmp).multiplyScalar(1 + eff));
+      tmp.copy(it.osc || OSC).lerp(it.color, eff); it.decoMats.forEach(m => m.color.copy(tmp).multiplyScalar(1 + eff));
       if (it.tick && it.g.visible) it.tick(t, reducir ? 0 : dt, eff);
     });
     // puerta: respira de forma irregular, como quien duda; brilla más al pasar el ratón o elegirla
