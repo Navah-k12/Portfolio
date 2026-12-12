@@ -10,6 +10,25 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const hero = document.querySelector(".hero"), cv = document.getElementById("rocas3d"), card = document.getElementById("rc-card");
+// Escalón de piedra 3D: dos .glb juntos, modelos/escalon_cuerpo.glb (59 012 triángulos, con emisión roja y naranja) y
+// modelos/escalon_marco.glb (58 660). Los dos tienen Y arriba y el mismo origen (centro de la cara de arriba).
+// MEDIDA_ESCALON = [x, y, z] que debe medir el conjunto (igual que el escalón pequeño, 3 x 0.5 x 1.3).
+// La escala se calcula al cargar: MEDIDA_ESCALON / tamaño del conjunto (Box3), eje por eje.
+// MODELO_MAX = cuántos escalones pequeños (los primeros, más cerca de la cámara) usan el modelo completo: unos 117 700 triángulos cada uno.
+// Todos los demás (entre descansos y cola) usan modelos/escalon_lod.glb (unos 4 000 triángulos, mismo origen, orientación y medidas).
+// Si un .glb no carga, ese escalón queda como bloque. Va ANTES de iniciar(): una constante no se puede usar antes de su línea.
+// MODELO_MAX = 0: ningún escalón pequeño usa el modelo completo (todos usan el ligero). Los 6 descansos de colores SIEMPRE usan el modelo completo.
+// MEDIDA_DESCANSO = [x, y, z] del descanso (más grande que antes: 6 x 2 x 5). Si lo cambias, cambia también TAM.descanso (w y d) para que cuadre la espiral.
+// DESCANSO_MARCO = false: el descanso lleva el marco de piedra (losas, cuerda, conchas). false: solo el bloque de roca con los dibujos.
+// Los escalones pequeños ya NO usan modelo: son bloques lisos, gris ceniza (colores matPeq y matCola).
+// OLA_*: ola de movimiento que sube por la espiral, pieza tras pieza. Para quitarla pon OLA_ALTO = 0.
+//   OLA_ALTO = cuánto salta cada pieza (metros) · OLA_VEL = piezas por segundo · OLA_ANCHO = cuántas piezas saltan a la vez · OLA_CICLO = piezas entre una ola y la siguiente (más que el total = una sola ola a la vez)
+const MEDIDA_ESCALON = [3, .5, 1.3], MODELO_MAX = 0, MEDIDA_DESCANSO = [6, 2, 5], DESCANSO_MARCO = false, ARCO_ESCALA = 1;
+const OLA_ALTO = .22, OLA_VEL = 7, OLA_ANCHO = 7, OLA_CICLO = 75;
+// ESPIRAL = false: escalera recta como al inicio (cámara abajo y a un lado). true: espiral con vista isométrica.
+// Cambia solo este valor y sube ?v= en index.html. Todo lo que depende de la forma (cámara, sol, escombros, brasas) lo lee de aquí.
+const ESPIRAL = false;
+
 if (hero && cv && typeof SECCIONES !== "undefined") iniciar();
 
 function iniciar() {
@@ -45,23 +64,32 @@ function iniciar() {
   const N = PASOS.length, PUERTA = N;
 
   // ---- Forma de la escalera. Cambia estos números para hacerla más larga o más empinada. ----
-  const SUBE = .5,         // cuánto sube cada escalón
-        ENTRE = 3,         // escalones pequeños entre un descanso y el siguiente
-        COLA = 7,          // escalones que siguen después del último descanso, hasta la puerta
+  const SUBE = ESPIRAL ? .35 : .5,   // cuánto sube cada escalón
+        RADIO = 9,         // solo espiral: distancia de los escalones al centro. Más grande = espiral más abierta
+        ENTRE = ESPIRAL ? 7 : 3,     // escalones pequeños entre un descanso y el siguiente
+        COLA = ESPIRAL ? 14 : 7,     // escalones que siguen después del último descanso, hasta el arco
         PASO = .13;        // segundos entre un escalón y el siguiente al aparecer
-  const TAM = { pequeno: { w: 3, d: 1.3, h: .5, prof: .7 }, descanso: { w: 4.4, d: 3.2, h: .55, prof: 1.8 }, puerta: { w: 5.6, d: 4.6, h: .6, prof: 2.4 } };
+  const TAM = { pequeno: { w: 3, d: 1.3, h: .5, prof: .7 }, descanso: { w: 6.2, d: 4.6, h: .55, prof: 1.8 }, puerta: { w: 5.6, d: 4.6, h: .6, prof: 2.4 } };
   const plan = [];
   PASOS.forEach((p, k) => { plan.push({ tipo: "descanso", k }); if (k < N - 1) for (let j = 0; j < ENTRE; j++) plan.push({ tipo: "pequeno" }); });
   for (let j = 0; j < COLA; j++) plan.push({ tipo: "pequeno", cola: true });
   plan.push({ tipo: "puerta" });
-  { let z = 0, y = 0; plan.forEach((p, i) => { const d = TAM[p.tipo].d; if (i) { z -= (TAM[plan[i - 1].tipo].d + d) / 2; y += SUBE; } p.pos = [0, y, z]; p.orden = i; }); }
+  // Espiral: cada pieza se coloca sobre un círculo de radio RADIO alrededor del centro (0, y, 0) y sube SUBE por escalón.
+  // El ángulo crece con la distancia recorrida. La puerta queda siempre al fondo (ángulo 90°, z = -RADIO).
+  // Escalones: su profundidad sigue el camino. Descansos: su frente (pantallas, teléfono) mira hacia afuera. Puerta: mira hacia el centro.
+  // p.rot es el giro de cada pieza sobre el eje Y.
+  // Escalera recta (ESPIRAL = false): como al inicio. Cada pieza va detrás de la anterior en z y sube SUBE. Sin giro (rot = 0).
+  if (!ESPIRAL) { let z = 0, y = 0; plan.forEach((p, i) => { const d = TAM[p.tipo].d; if (i) { z -= (TAM[plan[i - 1].tipo].d + d) / 2; y += SUBE; } p.pos = [0, y, z]; p.rot = 0; p.orden = i; }); }
+  else { const ext = p => p.tipo === "pequeno" ? TAM.pequeno.d : TAM[p.tipo].w;   // largo de la pieza a lo largo del camino
+    let arco = 0; const s = plan.map((p, i) => (i ? arco += (ext(plan[i - 1]) + ext(p)) / 2 : 0)), th0 = Math.PI / 2 - arco / RADIO;
+    plan.forEach((p, i) => { const th = th0 + s[i] / RADIO; p.pos = [-RADIO * Math.cos(th), i * SUBE, -RADIO * Math.sin(th)]; p.rot = p.tipo === "descanso" ? -th - Math.PI / 2 : p.tipo === "puerta" ? -th + Math.PI / 2 : -th; p.orden = i; }); }
 
   const OFF = new THREE.Color(0xb9a89a), OSC = new THREE.Color(0x1a0d08); // piedra gris cálido (sin azul) y tono apagado de las decoraciones
 
   // ---- Luces: poca luz. Cada descanso trae la suya, que se enciende al elegirlo. ----
   scene.add(new THREE.HemisphereLight(0x5a2410, 0x1a0805, .3)); // hemisferio muy suave y cálido, sin azul
   const sol = new THREE.DirectionalLight(0xff7a2a, 2.8); // sol principal naranja, con sombras
-  sol.target.position.set(0, 7, -26); sol.position.set(-12, 28, -11); scene.add(sol, sol.target); // misma dirección de antes, apuntando al centro de la escalera
+  sol.target.position.set(0, 7, ESPIRAL ? 0 : -26); sol.position.set(-12, 28, ESPIRAL ? 15 : -11); scene.add(sol, sol.target); // misma dirección de antes, apuntando al centro de la escalera
   sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0004; sol.shadow.normalBias = .03;
   Object.assign(sol.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 70 }); // cubre toda la escalera
   const borde = new THREE.DirectionalLight(0xc0200f, .9); borde.position.set(5, 1, -6); scene.add(borde); // relleno rojo, sin sombra
@@ -116,22 +144,56 @@ function iniciar() {
 
   // ---- Piezas: todo lo que aparece en secuencia (escalones pequeños, descansos y la puerta) ----
   const todos = [], items = [], mallas = [];
-  const matPeq = roca(new THREE.Color(0x8b93a6), new THREE.Color(0x000000), 0), matCola = roca(new THREE.Color(0x6f778c), new THREE.Color(0x000000), 0);
+  const matPeq = roca(new THREE.Color(0xb4b0aa), new THREE.Color(0x000000), 0), matCola = roca(new THREE.Color(0x96928d), new THREE.Color(0x000000), 0); // gris ceniza: escalones normales y los de la cola (más oscuros)
   const geoPeq = [0, 1, 2].map(s => bloque(TAM.pequeno.w, TAM.pequeno.h, TAM.pequeno.d, TAM.pequeno.prof, s * 3.7 + 1));
+  const pequenos = []; // todos los escalones pequeños, en orden desde la cámara: los primeros MODELO_MAX reciben el modelo completo, el resto el LOD
   plan.forEach((p, i) => {
-    const T = TAM[p.tipo], pz = { g: new THREE.Group(), base: new THREE.Vector3(...p.pos), t: 0, h: 0, c: 1, vis: 0, ap: 0, desde: .4 + p.orden * PASO, orden: p.orden, k: -1, bob: 0 };
-    if (p.tipo === "pequeno") { const m = new THREE.Mesh(geoPeq[i % 3], p.cola ? matCola : matPeq); m.castShadow = m.receiveShadow = true; pz.g.add(m); }
+    const T = TAM[p.tipo], pz = { g: new THREE.Group(), base: new THREE.Vector3(...p.pos), rot: p.rot, t: 0, h: 0, c: 1, vis: 0, ap: 0, desde: .4 + p.orden * PASO, orden: p.orden, k: -1, bob: 0 };
+    if (p.tipo === "pequeno") { const m = new THREE.Mesh(geoPeq[i % 3], p.cola ? matCola : matPeq); m.castShadow = m.receiveShadow = true; pz.g.add(m); pequenos.push({ g: pz.g, m }); }
     else if (p.tipo === "descanso") {
       const P = PASOS[p.k], color = new THREE.Color(P.color), mat = roca(OFF.clone(), color.clone(), .12);
       const m = new THREE.Mesh(bloque(T.w, T.h, T.d, T.prof, p.k * 5.3 + 1), mat); m.castShadow = m.receiveShadow = true; m.userData.i = p.k; pz.g.add(m); mallas.push(m);
       const luz = new THREE.PointLight(color, 0, 10, 2); luz.position.set(0, 2.8, 2); pz.g.add(luz);
       const rt = rotulo("0" + (p.k + 1) + "  " + P.nombre.toUpperCase(), P.color); rt.position.set(-(T.w / 2 + 2), 1.1, 0); pz.g.add(rt);
-      Object.assign(pz, { mat, luz, color, k: p.k, fase: p.k * 1.7, bob: .05, decoMats: [], tick: null }); items[p.k] = pz;
+      Object.assign(pz, { bloque: m, mat, luz, color, k: p.k, fase: p.k * 1.7, bob: .05, decoMats: [], tick: null }); items[p.k] = pz;
     }
-    pz.g.position.set(...p.pos); pz.g.scale.setScalar(.0001); scene.add(pz.g); todos.push(pz);
+    pz.g.position.set(...p.pos); pz.g.rotation.y = p.rot; pz.g.scale.setScalar(.0001); scene.add(pz.g); todos.push(pz);
     if (p.tipo === "puerta") puertaPz = pz;
   });
   var puertaPz;
+  // Cada .glb se carga una vez; cada escalón usa clone(true), que comparte geometría y material.
+  // Completo = cuerpo + marco en un Group (primeros MODELO_MAX). LOD = un solo .glb ligero (el resto). Si algo falla, queda el bloque, sin errores en consola.
+  {
+    const escala = (grupo, medida = MEDIDA_ESCALON) => { // ajusta el grupo a "medida" con Box3, eje por eje; false si la medida no sirve
+      grupo.traverse(m => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
+      grupo.scale.set(1, 1, 1);
+      const tam = new THREE.Box3().setFromObject(grupo).getSize(new THREE.Vector3());
+      if (!(tam.x > 0 && tam.y > 0 && tam.z > 0)) return false;
+      grupo.scale.set(medida[0] / tam.x, medida[1] / tam.y, medida[2] / tam.z); return true;
+    };
+    const poner = (lista, grupo) => lista.forEach(({ g, m }) => { g.remove(m); g.add(grupo.clone(true)); });
+    // Descansos: cada uno recibe una copia del modelo completo con su propio material. Las tallas brillan en el color del descanso
+    // (la luminosidad de la textura de emisión roja/naranja se pinta con ese color). El bloque viejo queda invisible: sirve para el clic.
+    const ponerDescansos = grupo => items.forEach(it => {
+      const gd = grupo.clone(true); if (!escala(gd, MEDIDA_DESCANSO)) return;
+      const tinte = new THREE.Color(it.color); it.modelMats = [];
+      gd.traverse(o => {
+        if (!o.isMesh || !o.material || !o.material.emissiveMap) return;
+        const mt = o.material.clone(); mt.emissive.set(0xffffff); mt.userData.ei0 = mt.emissiveIntensity;
+        mt.onBeforeCompile = sh => { sh.uniforms.uTinte = { value: tinte }; sh.fragmentShader = "uniform vec3 uTinte;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\n  totalEmissiveRadiance = vec3(dot(totalEmissiveRadiance, vec3(.299, .587, .114))) * uTinte * 2.4;"); };
+        mt.customProgramCacheKey = () => "tinteEscalon"; o.material = mt; it.modelMats.push(mt);
+      });
+      it.g.add(gd); it.bloque.visible = false;
+    });
+    const partes = [], hechas = [];
+    const listo = () => {
+      if (hechas.length < 2 || !partes[0] || (DESCANSO_MARCO && !partes[1])) return;
+      try { const grupo = new THREE.Group(); grupo.add(partes[0]); if (DESCANSO_MARCO) grupo.add(partes[1]); if (escala(grupo)) { poner(pequenos.slice(0, MODELO_MAX), grupo); ponerDescansos(grupo); } } catch (e) {}
+    };
+    const cargar = (url, ok, fallo) => new GLTFLoader().load(url, gl => ok(gl.scene), undefined, fallo || (() => {}));
+    cargar("modelos/escalon_cuerpo.glb", o => { partes[0] = o; hechas.push(0); listo(); }, () => { hechas.push(0); listo(); });
+    cargar("modelos/escalon_marco.glb", o => { partes[1] = o; hechas.push(1); listo(); }, () => { hechas.push(1); listo(); });
+  }
 
   // ---- Video en la pantalla de los modelos 3D de Web y Móvil: el mismo video que usa cada proyecto. ----
   // Solo carga y se reproduce cuando el descanso está elegido. Cambia al pasar de proyecto en el panel (evento "proyecto" de landing.js).
@@ -287,7 +349,21 @@ function iniciar() {
     const pz = puertaPz, T = TAM.puerta, matM = new THREE.MeshStandardMaterial({ color: 0x151824, roughness: .9, flatShading: true });
     const plat = new THREE.Mesh(bloque(T.w, T.h, T.d, T.prof, 31), roca(new THREE.Color(0x8d94a6), new THREE.Color(0xffffff), 0)); plat.userData.i = PUERTA; pz.g.add(plat); mallas.push(plat);
     const ANCHO = 1.7, ALTO = 3, GR = .34, FOND = .5, d = new THREE.Group(); d.position.set(0, 0, -1.3); d.scale.setScalar(1.5); pz.g.add(d);
-    const caja = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, FOND), matM); m.position.set(x, y, 0); m.userData.i = PUERTA; mallas.push(m); d.add(m); };
+    const viejas = [];   // piezas de la puerta vieja: se quitan cuando carga el arco
+    const caja = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, FOND), matM); m.position.set(x, y, 0); m.userData.i = PUERTA; mallas.push(m); d.add(m); viejas.push(m); };
+    // Arco de piedra (modelos/arco.glb): base 5.6 x 4.6, origen en el centro de la cara de arriba, frente hacia +z. Reemplaza la puerta.
+    // ARCO_ESCALA: tamaño del arco (1 = tal como se modeló). La luz blanca del portal queda dentro de la abertura (2.6 x 3.6).
+    new GLTFLoader().load("modelos/arco.glb", gl => {
+      try {
+        const arco = gl.scene; arco.scale.setScalar(ARCO_ESCALA);
+        arco.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.userData.i = PUERTA; mallas.push(o); } });
+        pz.g.add(arco); plat.visible = false; mallas.splice(mallas.indexOf(plat), 1);
+        viejas.forEach(m => { d.remove(m); mallas.splice(mallas.indexOf(m), 1); });
+        d.position.set(0, 0, -.2); d.scale.setScalar(ARCO_ESCALA);
+        lz.scale.set(2.4 / ANCHO, 3.4 / ALTO, 1); lz.position.set(0, 1.9, 0);   // la luz llena la abertura
+        suelo.position.set(0, .01, 2.2);
+      } catch (e) {}
+    });
     caja(GR, ALTO + GR, -(ANCHO + GR) / 2, (ALTO + GR) / 2); caja(GR, ALTO + GR, (ANCHO + GR) / 2, (ALTO + GR) / 2); caja(ANCHO + GR * 2, GR, 0, ALTO + GR / 2);
     const matL = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false }), lz = new THREE.Mesh(new THREE.PlaneGeometry(ANCHO, ALTO), matL); lz.position.set(0, ALTO / 2, -.05); lz.userData.i = PUERTA; mallas.push(lz); d.add(lz);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: puntoTex, color: 0xffffff, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); halo.scale.set(10, 10, 1); halo.position.set(0, ALTO / 2, .3); d.add(halo);
@@ -301,12 +377,12 @@ function iniciar() {
   for (let k = 0; k < 44; k++) {
     const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.1 + Math.random() * .3, 1), escMat), q = m.geometry.attributes.position;
     for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), d = 1 + .35 * (ruido(x * 6 + k, y * 6, z * 6) - .5); q.setXYZ(i, x * d, y * d, z * d); } m.geometry.computeVertexNormals();
-    const f = Math.random(); m.position.set((Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 8), yFin * f - 3 + Math.random() * 8, 10 + (zFin - 10) * f);
+    const f = Math.random(), ang = Math.random() * 6.283, rr = RADIO + 3 + Math.random() * 8; m.position.set(ESPIRAL ? Math.cos(ang) * rr : (Math.random() < .5 ? -1 : 1) * (4 + Math.random() * 8), yFin * f - 3 + Math.random() * 8, ESPIRAL ? Math.sin(ang) * rr : 10 + (zFin - 10) * f); // escombros en un anillo alrededor de la espiral
     m.rotation.set(Math.random() * 6, Math.random() * 6, 0); m.userData.v = (Math.random() - .5) * .6; m.userData.f = Math.random() * 6; scene.add(m); esc.push(m);
   }
   // Brasas: puntos naranjas y rojos que suben despacio (se mueven en ambiente(), más abajo)
   const polvo = (() => { const n = 320, p = new Float32Array(n * 3), col = new Float32Array(n * 3), vel = new Float32Array(n), ca = new THREE.Color(BRASA_NARANJA), cb = new THREE.Color(BRASA_ROJO), c = new THREE.Color();
-    for (let k = 0; k < n; k++) { const f = Math.random(); p[k * 3] = (Math.random() - .5) * 26; p[k * 3 + 1] = yFin * f - 5 + Math.random() * 12; p[k * 3 + 2] = 12 + (zFin - 12) * f; c.copy(ca).lerp(cb, Math.random()); col.set([c.r, c.g, c.b], k * 3); vel[k] = .5 + Math.random(); }
+    for (let k = 0; k < n; k++) { const f = Math.random(); p[k * 3] = (Math.random() - .5) * 26; p[k * 3 + 1] = yFin * f - 5 + Math.random() * 12; p[k * 3 + 2] = ESPIRAL ? (Math.random() - .5) * 26 : 12 + (zFin - 12) * f; c.copy(ca).lerp(cb, Math.random()); col.set([c.r, c.g, c.b], k * 3); vel[k] = .5 + Math.random(); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("color", new THREE.BufferAttribute(col, 3));
     const pt = new THREE.Points(g, new THREE.PointsMaterial({ size: .08, map: puntoTex, vertexColors: true, transparent: true, opacity: .85, depthWrite: false, blending: THREE.AdditiveBlending })); pt.userData.vel = vel; scene.add(pt); return pt; })();
 
@@ -377,19 +453,23 @@ function iniciar() {
   function ir(d) { elegir(Math.max(-1, Math.min(PUERTA, sel + d))); }
 
   // ---- Cámara: abajo y a un lado de la escalera, mirando hacia arriba ----
-  const VISTA = [-8, 12, 19], MIRA = [-4.2, 3.4, -19];
+  // Vista general casi isométrica: cámara en diagonal (adelante y a la izquierda), alta y lejos, con campo de visión estrecho (FOV_VISTA).
+  // Más lejos = se ve toda la espiral. Más alta = se ven mejor las vueltas desde arriba. FOV más pequeño = menos perspectiva (más isométrico).
+  // Escalera recta: la vista del inicio (abajo y a un lado, mirando hacia arriba).
+  const VISTA = ESPIRAL ? [-38, 44, 46] : [-8, 12, 19], MIRA = ESPIRAL ? [-5, 9.5, 0] : [-4.2, 3.4, -19], FOV_VISTA = ESPIRAL ? 30 : 48, FOV_MOVIL = ESPIRAL ? 52 : 66;
   const camPos = new THREE.Vector3(...VISTA), camMira = new THREE.Vector3(...MIRA), tPos = camPos.clone(), tMira = camMira.clone();
   let ancho = 1;
   function objetivo() {
     const apaisado = ancho > 1, escritorio = innerWidth > 800;
     if (sel < 0) { tPos.set(...VISTA); tMira.set(...MIRA); return; }
-    if (sel === PUERTA) { const b = puerta.base; tPos.set(-3, b.y + 3.2, b.z + 15); tMira.set(apaisado ? 2.6 : 0, b.y + 2.6 + (apaisado ? 0 : -1.4), b.z); return; }
-    const b = items[sel].base; // con el panel abierto, el descanso queda en la parte izquierda libre
-    tPos.set(0, b.y + 3.2, b.z + 9.8); tMira.set(escritorio ? 3.6 : 0, b.y + (escritorio ? .8 : -.6), b.z);
+    if (sel === PUERTA) { const b = puerta.base; tPos.set(b.x - 3, b.y + 3.2, b.z + 15); tMira.set(b.x + (apaisado ? 2.6 : 0), b.y + 2.6 + (apaisado ? 0 : -1.4), b.z); return; }   // la puerta mira al centro (+z)
+    const it = items[sel], b = it.base, fr = Math.sin(it.rot), fz = Math.cos(it.rot), dx = escritorio ? 3.6 : 0; // fr, fz: hacia dónde mira el frente del descanso
+    tPos.set(b.x + fr * 12.5, b.y + 3.8, b.z + fz * 12.5);   // la cámara se pone delante del descanso, según su giro
+    tMira.set(b.x + fz * dx, b.y + (escritorio ? .8 : -.6), b.z - fr * dx);   // con el panel abierto, el descanso queda en la parte izquierda libre
   }
   function medir() {
     const w = hero.clientWidth, h = hero.clientHeight; renderer.setSize(w, h, false); ancho = w / h; cam.aspect = ancho;
-    cam.fov = ancho < 1 ? 66 : 48; cam.updateProjectionMatrix(); objetivo();
+    cam.fov = ancho < 1 ? FOV_MOVIL : FOV_VISTA; cam.updateProjectionMatrix(); objetivo();
   }
   new ResizeObserver(medir).observe(hero); medir();
   const par = new URLSearchParams(location.search), q = parseInt(par.get("roca")); // ?roca=1..7 abre ya con un descanso (7 = puerta); ?rapido salta la secuencia. Sirven para pruebas.
@@ -450,6 +530,10 @@ function iniciar() {
       pz.ap = aparece(pz.desde); pz.vis = pz.ap * pz.c;
       pz.g.visible = pz.vis > .004; pz.g.scale.setScalar(Math.max(pz.vis, .0001));
       pz.g.position.y = pz.base.y - (1 - pz.ap) * 4;
+      if (!reducir && !panel && OLA_ALTO && pz.ap > .99) { // ola que sube: cada pieza salta un poco cuando la ola llega a su número de orden
+        const x = ((t * OLA_VEL - pz.orden) % OLA_CICLO + OLA_CICLO) % OLA_CICLO;
+        if (x < OLA_ANCHO) pz.g.position.y += Math.pow(Math.sin(Math.PI * x / OLA_ANCHO), 2) * OLA_ALTO;
+      }
     });
     items.forEach((it, i) => {
       it.t += ((i === sel ? 1 : 0) - it.t) * ka; it.h += ((i === hov ? 1 : 0) - it.h) * ka;
@@ -457,6 +541,7 @@ function iniciar() {
       it.g.position.y += (reducir ? 0 : Math.sin(t * .8 + it.fase) * it.bob) + it.h * .2 + it.t * .12;
       it.mat.color.copy(OFF).lerp(it.color, eff * .45); it.mat.emissiveIntensity = .12 + eff * .4;
       it.luz.intensity = eff * 34 * it.vis;
+      if (it.modelMats) it.modelMats.forEach(mt => { mt.emissiveIntensity = mt.userData.ei0 * (1 + eff * .9); });   // las tallas brillan más al pasar el ratón o elegir el descanso
       tmp.copy(it.osc || OSC).lerp(it.color, eff); it.decoMats.forEach(m => m.color.copy(tmp).multiplyScalar(1 + eff));
       if (it.tick && it.g.visible) it.tick(t, reducir ? 0 : dt, eff);
     });

@@ -1,0 +1,6 @@
+# Archivos de trabajo pesados: no van al repo (GitHub rechaza archivos de más de 100 MB)
+*.blend
+*.blend1
+*.blend11
+*.blend111
+modelos/grimorio_original.glb
