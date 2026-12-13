@@ -4,7 +4,7 @@ const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const SECCIONES = [
   { cat: "Web", id: "web", tema: "web", titulo: "Desarrollo web", sub: "Interfaces claras, backends sólidos y aplicaciones web progresivas.", texto: "Construyo sitios y aplicaciones simples de usar y bien pensadas por dentro, desde la interfaz hasta la base de datos." },
-  { cat: "Móvil", id: "movil", tema: "movil", titulo: "Apps móviles", sub: "Aplicaciones nativas y multiplataforma con Kotlin.", inv: true, texto: "Desarrollo apps Android con Kotlin y Jetpack Compose, y exploro Kotlin Multiplatform para compartir lógica entre plataformas." },
+  { cat: "Móvil", id: "movil", tema: "movil", titulo: "Apps móviles", sub: "Aplicaciones nativas para Android con Kotlin.", inv: true, texto: "Desarrollo apps Android con Kotlin y Jetpack Compose." },
   { cat: "Juegos y 3D", id: "juegos", tema: "juegos", titulo: "Videojuegos", sub: "Unity, C# y modelado 3D low-poly para mundos de terror.", texto: "Mi visión es crear videojuegos y, con el tiempo, fundar mi propia empresa del sector. Me atrae el terror y la atmósfera: diseñar mundos, personajes y mecánicas que dejen huella. Hoy practico con Unity, C# y Blender; cada proyecto es un paso hacia ese estudio." },
   { cat: "Ciberseguridad", id: "ciber", tema: "ciber", titulo: "Hacking", sub: "Ampliando mis conocimientos: aprender cómo se ataca un sistema para saber protegerlo.", inv: true, texto: "Estoy empezando a investigar ciberseguridad. Por ahora estudio lo básico: cómo funciona Internet, cómo se ataca una aplicación web y cómo se protege. Todavía soy principiante; aplico lo que aprendo en mis propios proyectos y sigo ampliando mis conocimientos." }
 ];

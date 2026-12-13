@@ -1,0 +1,132 @@
+/* Portafolio vitrina: minimalista, 3D y un poco pixeleado */
+:root{color-scheme:dark;
+  --papel:#0d0d0e; --tinta:#ecebe5; --gris:#8c8a84; --linea:#2a2a2c; --acento:#ff5a1f; --suave:#c9c7c0;
+  --pixel:"Silkscreen", ui-monospace, monospace; --texto:"Inter", system-ui, sans-serif;
+  --borde:2px solid var(--tinta); --sombra:4px 4px 0 var(--tinta);
+  --ancho:min(1240px, 100% - 48px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html.calma{scroll-behavior:auto}
+body{margin:0;background:var(--papel);color:var(--tinta);font:16px/1.6 var(--texto);
+  background-image:radial-gradient(#262628 1px, transparent 1.2px);background-size:16px 16px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acento);outline-offset:3px}
+.saltar{position:fixed;left:12px;top:-60px;z-index:50;background:var(--tinta);color:var(--papel);padding:8px 12px;font-family:var(--pixel)}
+.saltar:focus{top:12px}
+
+/* lienzo 3D: uno solo, fijo, detrás del contenido */
+#escena,#escena-nitida{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#escena{image-rendering:pixelated;image-rendering:crisp-edges}
+main,.pie{position:relative;z-index:1}
+
+/* barra de avance en bloques */
+.avance{position:fixed;left:0;right:0;top:0;height:4px;z-index:30}
+.avance i{display:block;height:100%;width:0;background:var(--acento)}
+
+/* cabecera */
+.cab{position:fixed;top:4px;left:0;right:0;z-index:20;display:flex;align-items:center;gap:24px;
+  padding:14px max(24px, (100% - 1240px)/2);font-family:var(--pixel);font-size:13px;
+  background:linear-gradient(var(--papel) 60%, transparent)}
+.marca{font-size:18px;font-weight:700;text-decoration:none;letter-spacing:.04em}
+.marca span{color:var(--acento)}
+.indice{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.indice a{text-decoration:none;padding:4px 8px;color:var(--gris)}
+.indice a b{font-weight:400;color:var(--acento);margin-right:4px}
+.indice a:hover,.indice a[aria-current="true"]{color:var(--tinta);background:var(--tinta);color:var(--papel)}
+
+/* botones pixel */
+.btn{font:13px var(--pixel);background:var(--papel);color:var(--tinta);border:var(--borde);box-shadow:var(--sombra);
+  padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .08s, box-shadow .08s}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--tinta)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--tinta)}
+.btn.lleno{background:var(--tinta);color:var(--papel)}
+.btn img{width:16px;height:16px}
+.btn[hidden]{display:none}
+
+/* títulos 3D: el texto real queda para lectores de pantalla y como respaldo */
+.titulo3d{position:relative;width:100%}
+.titulo3d>h1,.titulo3d>h2{margin:0;font:700 clamp(44px, 9vw, 120px)/1 var(--pixel);letter-spacing:.02em;white-space:pre-line}
+.con3d .titulo3d>h1,.con3d .titulo3d>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* portada */
+.portada{min-height:100svh;width:var(--ancho);margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:90px 0 40px}
+.saludo,.etiqueta,.num{font:13px var(--pixel);color:var(--gris);margin:0;letter-spacing:.06em}
+.portada .titulo3d{height:min(48svh, 440px)}
+.lema{font:clamp(15px, 2vw, 20px)/1.5 var(--pixel);margin:18px 0 6px;min-height:1.5em}
+.cursor{display:inline-block;width:.6em;height:1em;background:var(--acento);vertical-align:-.12em;margin-left:4px;animation:parpadeo 1s steps(1) infinite}
+@keyframes parpadeo{50%{opacity:0}}
+.clase{color:var(--gris);margin:0}
+.bajar{margin-top:40px;font:12px var(--pixel);text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bajar::after{content:"";width:10px;height:10px;border-right:3px solid var(--tinta);border-bottom:3px solid var(--tinta);transform:rotate(45deg);animation:bote 1.2s steps(3) infinite}
+@keyframes bote{50%{translate:0 6px}}
+
+/* secciones */
+.seccion{width:var(--ancho);margin:0 auto;padding:12vh 0 4vh}
+.seccion-cab{text-align:center;margin-bottom:4vh}
+.seccion-cab .titulo3d{height:clamp(150px, 28vh, 300px)}
+.frase{font:clamp(14px,1.6vw,17px) var(--pixel);margin:8px 0 0}
+
+.proyecto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:5vw;align-items:center;min-height:92svh;padding:4vh 0;border-top:2px dashed var(--linea)}
+.info h3{font:700 clamp(24px,3vw,36px)/1.15 var(--pixel);margin:10px 0 16px}
+.desc{margin:0 0 22px;max-width:56ch;color:var(--suave)}
+.enlaces{display:flex;gap:14px;flex-wrap:wrap}
+
+.lado{display:flex;flex-direction:column;gap:28px;min-width:0}
+.selector{display:flex;flex-wrap:wrap;gap:12px}
+.opcion b{font-weight:400;color:var(--acento)}
+.opcion[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+.info{min-height:20em}
+.vista{margin:0;display:flex;flex-direction:column;align-items:center;gap:16px}
+.lienzo{position:relative;width:100%;height:min(66svh, 560px);cursor:grab}
+.vista[data-tipo="telefono"] .lienzo{height:min(80svh, 720px)}
+.controles{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.tecs{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tecs li{display:inline-flex;align-items:center;gap:6px;font:500 13px var(--texto);padding:4px 9px;border:2px solid var(--tinta);background:var(--papel)}
+.tecs img{width:15px;height:15px}
+
+/* videos y terminal: con 3D se usan como textura y quedan ocultos */
+.lienzo .medio:not(.activo){display:none}
+.con3d .lienzo .medio{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+.lienzo video{display:block;height:100%;margin:0 auto;background:#000;border:10px solid #3a3a3d;object-fit:cover}
+.vista[data-tipo="telefono"] .lienzo video{aspect-ratio:9/19.5;border-radius:34px}
+.vista[data-tipo="pantalla"] .lienzo video{width:100%;height:auto;aspect-ratio:16/9;border-radius:8px}
+.terminal-texto{margin:0;height:100%;overflow:auto;background:#111;color:#ddd;padding:20px;font:13px/1.6 ui-monospace,monospace;border:10px solid #1b1b1b}
+.aviso{display:grid;place-items:center;height:100%;font:14px var(--pixel);border:2px dashed var(--tinta)}
+
+/* sobre mí */
+.sobre{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:5vw;align-items:start;padding-top:2vh}
+.foto{margin:0;aspect-ratio:4/5;border:var(--borde);box-shadow:8px 8px 0 var(--tinta);background:
+  repeating-linear-gradient(45deg, transparent 0 10px, rgba(236,235,229,.05) 10px 20px), var(--papel);display:grid;place-items:center;text-align:center;font:14px/1.8 var(--pixel);color:var(--gris)}
+.foto img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.foto b{display:block;font-size:40px;color:var(--tinta)}
+.sobre-texto>p{margin:0 0 18px;font-size:17px;color:var(--suave)}
+.lema-cita{margin:0 0 28px;padding:14px 18px;border-left:6px solid var(--acento);font:16px/1.6 var(--pixel);background:rgba(255,255,255,.04)}
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin:0 0 28px}
+.datos h3,.grupo h3{font:13px var(--pixel);color:var(--gris);margin:0 0 8px;letter-spacing:.06em}
+.datos ul{list-style:none;margin:0;padding:0}
+.datos li{margin:0 0 6px}
+.datos small{display:block;color:var(--gris)}
+.redes{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 30px}
+.grupos{display:grid;gap:16px}
+.grupo .tecs{justify-content:flex-start}
+
+.pie{width:var(--ancho);margin:12vh auto 0;padding:24px 0 40px;border-top:2px solid var(--tinta);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:12px var(--pixel);color:var(--gris)}
+
+/* visor de video */
+.visor{border:var(--borde);box-shadow:8px 8px 0 var(--tinta);padding:12px;background:var(--papel);max-width:min(1100px, 94vw)}
+.visor::backdrop{background:rgba(0,0,0,.8)}
+.visor video{display:block;max-width:100%;max-height:78vh;margin:0 auto 12px;background:#000}
+
+@media (max-width: 860px){
+  .indice{display:none}
+  .pausa{margin-left:auto}
+  .proyecto,.sobre{grid-template-columns:1fr;gap:28px;min-height:0;padding:7vh 0}
+  .lienzo{height:52svh}
+  .vista[data-tipo="telefono"] .lienzo{height:70svh}
+  .foto{max-width:340px}
+  .portada .titulo3d{height:26svh}
+}
+@media (prefers-reduced-motion: reduce){.cursor,.bajar::after{animation:none}.btn{transition:none}}
+.calma .cursor,.calma .bajar::after{animation:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

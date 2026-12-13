@@ -32,7 +32,7 @@ const PERFIL = {
 // Tecnologías por sección. La clave debe coincidir con la categoría de los proyectos.
 const HABILIDADES = {
   "Web": ["JavaScript", "TypeScript", "HTML / CSS", "MySQL Server", "Prisma ORM", "Insomnia", "PWA"],
-  "Móvil": ["Kotlin", "Jetpack Compose", "Kotlin Multiplatform", "Android Studio"],
+  "Móvil": ["Kotlin", "Jetpack Compose", "Android Studio"],
   "Ciberseguridad": ["Linux (Ubuntu)", "NDG Linux Essentials", "Seguridad en aplicaciones web"],
   "Juegos y 3D": ["Unity", "C#", "Modelado low-poly"]
 };
@@ -71,7 +71,7 @@ PROYECTOS.forEach(p => { if (p.video && !VIDEOS[p.categoria]) VIDEOS[p.categoria
 // Tecnologías agrupadas (sección "Tecnología")
 const TECNOLOGIAS = [
   { grupo: "Lenguajes", items: ["C#", "Kotlin", "JavaScript", "TypeScript", "HTML / CSS"] },
-  { grupo: "Frameworks y motores", items: ["Jetpack Compose", "Kotlin Multiplatform", ".NET", "Unity", "Prisma ORM"] },
+  { grupo: "Frameworks y motores", items: ["Jetpack Compose", ".NET", "Unity", "Prisma ORM"] },
   { grupo: "Bases de datos", items: ["MySQL", "SQL Server"] },
   { grupo: "Herramientas", items: ["Git", "GitHub", "Docker", "Android Studio", "VS Code", "Blender", "Figma"] },
   { grupo: "Sistemas", items: ["Ubuntu", "Windows"] },
@@ -82,6 +82,6 @@ const TECNOLOGIAS = [
 const SOBRE_MI = "Hola, soy Bryan Navarrete. Me gusta el ámbito relacionado con las tecnologías, escuchar música mientras trabajo o realizo mis actividades diarias, hacer deporte e ir a la playa. En mis tiempos libres trabajo en proyectos personales, como videojuegos o apps móviles y web, para alcanzar mis metas. No temo adaptarme a nuevos aprendizajes para seguir avanzando.";
 
 // Iconos de las tecnologías (skillicons.dev en icons/sk/; los que no existen allí, de svgl.app en icons/)
-const ICONOS = {".NET": "icons/sk/dotnet.svg", "C#": "icons/sk/cs.svg", "Kotlin": "icons/sk/kotlin.svg", "JavaScript": "icons/sk/js.svg", "TypeScript": "icons/sk/ts.svg", "HTML / CSS": "icons/sk/html.svg", "Jetpack Compose": "icons/sk/kotlin.svg", "Kotlin Multiplatform": "icons/sk/kotlin.svg", "Unity": "icons/sk/unity.svg", "Prisma ORM": "icons/sk/prisma.svg", "MySQL": "icons/sk/mysql.svg", "SQL Server": "icons/sql-server.svg", "Git": "icons/sk/git.svg", "GitHub": "icons/sk/github.svg", "Android Studio": "icons/sk/androidstudio.svg", "VS Code": "icons/sk/vscode.svg", "Blender": "icons/sk/blender.svg", "Figma": "icons/sk/figma.svg", "Ubuntu": "icons/sk/ubuntu.svg", "Windows": "icons/sk/windows.svg", "Claude Code": "icons/claude-code.svg", "Gemini": "icons/gemini.svg", "Open Code": "icons/opencode-dark.svg",
+const ICONOS = {".NET": "icons/sk/dotnet.svg", "C#": "icons/sk/cs.svg", "Kotlin": "icons/sk/kotlin.svg", "JavaScript": "icons/sk/js.svg", "TypeScript": "icons/sk/ts.svg", "HTML / CSS": "icons/sk/html.svg", "Jetpack Compose": "icons/sk/kotlin.svg", "Unity": "icons/sk/unity.svg", "Prisma ORM": "icons/sk/prisma.svg", "MySQL": "icons/sk/mysql.svg", "SQL Server": "icons/sql-server.svg", "Git": "icons/sk/git.svg", "GitHub": "icons/sk/github.svg", "Android Studio": "icons/sk/androidstudio.svg", "VS Code": "icons/sk/vscode.svg", "Blender": "icons/sk/blender.svg", "Figma": "icons/sk/figma.svg", "Ubuntu": "icons/sk/ubuntu.svg", "Windows": "icons/sk/windows.svg", "Claude Code": "icons/claude-code.svg", "Gemini": "icons/gemini.svg", "Open Code": "icons/opencode-dark.svg",
   // Etiquetas de proyectos (iconos de svgl.app). Las que no tienen icono se muestran solo con texto.
   ".NET 10": "icons/dotnet.svg", "React": "icons/react_dark.svg", "Tailwind": "icons/tailwindcss.svg", "JWT": "icons/jwt.svg", "Cloudinary": "icons/cloudinary.svg", "Docker": "icons/docker.svg", "GitHub Actions": "icons/github_dark.svg", "Firebase Auth": "icons/firebase.svg", "Firestore": "icons/firebase.svg", "Room": "icons/android-icon.svg", "Ktor": "icons/jetbrains.svg", "NestJS": "icons/nestjs.svg", "PostgreSQL": "icons/postgresql.svg", "Canvas": "icons/html5.svg", "HTML": "icons/html5.svg"};
