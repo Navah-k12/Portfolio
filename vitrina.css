@@ -3,7 +3,7 @@
   --papel:#0d0d0e; --tinta:#ecebe5; --gris:#8c8a84; --linea:#2a2a2c; --acento:#ff5a1f; --suave:#c9c7c0;
   --pixel:"Silkscreen", ui-monospace, monospace; --texto:"Inter", system-ui, sans-serif;
   --borde:2px solid var(--tinta); --sombra:4px 4px 0 var(--tinta);
-  --ancho:min(1240px, 100% - 48px);
+  --margen:clamp(18px, 4vw, 64px); --ancho:min(1440px, 100% - 2 * var(--margen));
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -20,13 +20,10 @@ a{color:inherit}
 #escena{image-rendering:pixelated;image-rendering:crisp-edges}
 main,.pie{position:relative;z-index:1}
 
-/* barra de avance en bloques */
-.avance{position:fixed;left:0;right:0;top:0;height:4px;z-index:30}
-.avance i{display:block;height:100%;width:0;background:var(--acento)}
 
 /* cabecera */
-.cab{position:fixed;top:4px;left:0;right:0;z-index:20;display:flex;align-items:center;gap:24px;
-  padding:14px max(24px, (100% - 1240px)/2);font-family:var(--pixel);font-size:13px;
+.cab{position:fixed;top:30px;left:0;right:0;z-index:20;display:flex;align-items:center;gap:24px;
+  padding:14px max(var(--margen), (100% - 1440px)/2);font-family:var(--pixel);font-size:13px;
   background:linear-gradient(var(--papel) 60%, transparent)}
 .marca{font-size:18px;font-weight:700;text-decoration:none;letter-spacing:.04em}
 .marca span{color:var(--acento)}
@@ -118,15 +115,82 @@ main,.pie{position:relative;z-index:1}
 .visor::backdrop{background:rgba(0,0,0,.8)}
 .visor video{display:block;max-width:100%;max-height:78vh;margin:0 auto 12px;background:#000}
 
-@media (max-width: 860px){
-  .indice{display:none}
-  .pausa{margin-left:auto}
-  .proyecto,.sobre{grid-template-columns:1fr;gap:28px;min-height:0;padding:7vh 0}
-  .lienzo{height:52svh}
-  .vista[data-tipo="telefono"] .lienzo{height:70svh}
-  .foto{max-width:340px}
-  .portada .titulo3d{height:26svh}
-}
 @media (prefers-reduced-motion: reduce){.cursor,.bajar::after{animation:none}.btn{transition:none}}
 .calma .cursor,.calma .bajar::after{animation:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* indicador de avance arriba: un comecocos que se come los puntos al bajar (diseño provisional) */
+.comecocos{position:fixed;left:var(--margen);right:var(--margen);top:6px;height:22px;z-index:30;pointer-events:none}
+.comecocos::before{content:"";position:fixed;left:0;right:0;top:0;height:30px;background:var(--papel)}
+.puntos{position:absolute;inset:0}
+.puntos i{position:absolute;top:9px;width:4px;height:4px;margin-left:-2px;background:var(--suave);opacity:.7}
+.puntos i.grande{top:6px;width:10px;height:10px;margin-left:-5px;background:var(--acento);opacity:1}
+.puntos i.comido{visibility:hidden}
+#coco{position:absolute;top:0;left:0;width:22px;height:22px;color:#ffcf1f;will-change:transform}
+#coco svg{position:absolute;inset:0;width:100%;height:100%}
+#coco .cerrada{opacity:0}
+#coco.comiendo .abierta{animation:boca-a .22s steps(1) infinite}
+#coco.comiendo .cerrada{animation:boca-c .22s steps(1) infinite}
+@keyframes boca-a{50%{opacity:0}}
+@keyframes boca-c{50%{opacity:1}}
+.calma #coco .abierta,.calma #coco .cerrada{animation:none}
+@media (prefers-reduced-motion: reduce){#coco .abierta,#coco .cerrada{animation:none}}
+/* cambio suave de proyecto */
+.info,.tecs-caja{transition:opacity .26s ease, transform .26s ease}
+.proyecto.cambiando .info,.proyecto.cambiando .tecs-caja{opacity:0;transform:translateY(10px)}
+@media (prefers-reduced-motion: reduce){.info,.tecs-caja{transition:none}}
+
+/* ===== Distribución: cada sección ocupa una pantalla (título arriba, proyecto abajo) ===== */
+.seccion{min-height:100svh;display:flex;flex-direction:column;padding:clamp(84px, 11vh, 120px) 0 clamp(28px, 5vh, 56px)}
+.seccion-cab{margin-bottom:clamp(10px, 2.5vh, 28px)}
+.seccion-cab .titulo3d{height:clamp(90px, 17vh, 190px)}
+.proyecto{flex:1;min-height:0;padding:0;border-top:0;gap:clamp(28px, 4.5vw, 88px);grid-template-columns:minmax(0, .92fr) minmax(0, 1.08fr)}
+.info{min-height:17em}
+.lienzo{height:clamp(300px, 50svh, 600px)}
+.vista[data-tipo="telefono"] .lienzo{height:clamp(360px, 58svh, 680px)}
+.vista{gap:14px}
+.sobre{flex:1}
+.foto{position:sticky;top:120px}
+.grupos{grid-template-columns:repeat(auto-fit, minmax(240px, 1fr))}
+
+/* menú para pantallas chicas */
+.menu{display:none;margin-left:auto}
+
+/* tablet */
+@media (max-width: 1024px){
+  .proyecto{grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:32px}
+  .lienzo{height:clamp(280px, 42svh, 460px)}
+  .vista[data-tipo="telefono"] .lienzo{height:clamp(340px, 52svh, 560px)}
+}
+
+/* celular y tablet vertical: una columna; botones, luego el modelo 3D y abajo el texto */
+@media (max-width: 860px){
+  .menu{display:inline-flex}
+  .indice{display:none;position:absolute;top:calc(100% + 4px);left:var(--margen);right:var(--margen);margin:0;flex-direction:column;gap:2px;
+    background:var(--papel);border:var(--borde);box-shadow:var(--sombra);padding:8px}
+  .indice a{padding:12px 10px;font-size:14px}
+  .cab.abierto .indice{display:flex}
+  .seccion{min-height:0;padding:clamp(72px, 10vh, 96px) 0 clamp(24px, 6vh, 48px)}
+  .proyecto{display:flex;flex-direction:column;align-items:stretch;gap:22px}
+  .lado{display:contents}
+  .selector{order:1}
+  .vista{order:2}
+  .info{order:3;min-height:0}
+  .selector .opcion{flex:1 1 auto;justify-content:center}
+  .lienzo{height:auto;aspect-ratio:1.15}
+  .vista[data-tipo="telefono"] .lienzo{height:min(62svh, 560px);aspect-ratio:auto}
+  .vista[data-tipo="monstruo"] .lienzo{height:min(56svh, 480px);aspect-ratio:auto}
+  .sobre{grid-template-columns:1fr;gap:28px}
+  .foto{position:static;max-width:300px;width:100%;margin:0 auto}
+  .portada .titulo3d{height:26svh}
+  .desc{max-width:none}
+}
+@media (min-width: 561px) and (max-width: 860px){
+  .lienzo{aspect-ratio:1.55}
+  .vista[data-tipo="telefono"] .lienzo{height:min(54svh, 600px)}
+}
+@media (max-width: 420px){
+  .btn{padding:7px 10px;font-size:12px}
+  .datos{grid-template-columns:1fr}
+  .pie{flex-direction:column}
+}

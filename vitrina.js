@@ -13,7 +13,9 @@ const SECCIONES = [
   { id: "movil", nombre: "MÓVIL", categoria: "Móvil", frase: "Apps que caben en una mano." },
   { id: "web", nombre: "WEB", categoria: "Web", frase: "Construir hacia arriba, piso por piso." },
   { id: "juegos", nombre: "JUEGOS", categoria: "Juegos y 3D", frase: "Todo empieza como un juego." },
-  { id: "hacking", nombre: "HACKING", categoria: "Ciberseguridad", frase: "Abrir el sistema para entender cómo protegerlo." }
+  { id: "hacking", nombre: "HACKING", categoria: "Ciberseguridad", frase: "Bloqueado, aprendiendo.",
+    // bloqueado: la sección muestra un nivel bloqueado en vez de los proyectos. Bórralo para volver a mostrar CRUD Blindado.
+    bloqueado: { titulo: "Bloqueado", descripcion: "Aprendiendo. Esta parte se desbloquea cuando suba mis proyectos de ciberseguridad." } }
 ];
 const MONSTRUOS = ["modelos/monster_1.glb", "modelos/monster_2.glb", "modelos/monster_3.glb", "modelos/monster_4.glb"];
 const TERMINAL = [
@@ -55,13 +57,14 @@ visor.addEventListener("close", () => { visorVideo.pause(); visorVideo.removeAtt
 document.getElementById("visor-cerrar").addEventListener("click", () => visor.close());
 
 function tipoDe(p) {
+  if (p.bloqueado) return "bloqueado";
   if (p.modelos) return "monstruo";
   if (p.categoria === "Móvil") return "telefono";
   if (!p.video && p.categoria === "Ciberseguridad") return "terminal";
   return "pantalla";
 }
 
-function cargar(v) { if (v.tagName === "VIDEO" && !v.src && v.dataset.src) { v.src = v.dataset.src; v.load(); } }
+function cargar(v) { if (v.tagName === "VIDEO" && !v.src && v.dataset.src) { v.preload = "auto"; v.src = v.dataset.src; v.load(); } }
 
 // Una sola parte por sección: los botones cambian el proyecto que se ve en el mismo modelo 3D.
 function bloqueProyectos(sec, lista) {
@@ -78,7 +81,7 @@ function bloqueProyectos(sec, lista) {
       m.muted = true; m.loop = true; m.playsInline = true; m.preload = "none"; m.dataset.src = p.video3d || p.video;
       m.setAttribute("aria-label", "Video de " + p.titulo);
     } else if (tipo === "terminal") m = el("pre", "terminal-texto", TERMINAL.join("\n"));
-    else m = el("p", "aviso", tipo === "monstruo" ? "Modelos 3D" : "Sin video");
+    else m = el("p", "aviso", tipo === "monstruo" ? "Modelos 3D" : tipo === "bloqueado" ? "Bloqueado · aprendiendo" : "Sin video");
     m.classList.add("medio"); lienzo.append(m); return m;
   });
 
@@ -95,31 +98,39 @@ function bloqueProyectos(sec, lista) {
   });
 
   function reproducir() {
-    const i = +fig.dataset.activo, pausado = fig.dataset.pausado === "1";
+    const i = +fig.dataset.activo, pausado = fig.dataset.pausado === "1", visible = fig.dataset.visible === "1";
     bPausa.textContent = pausado ? "Play" : "Pausa";
+    if (visible) medios.forEach(cargar);   // precarga los videos de la sección para que el cambio sea inmediato
     medios.forEach((m, k) => {
       if (m.tagName !== "VIDEO") return;
-      if (k === i && fig.dataset.visible === "1" && !pausado) { cargar(m); m.play().catch(() => {}); }
+      if (k === i && visible && !pausado) m.play().catch(() => {});
       else m.pause();
     });
   }
-  function activar(i) {
+  function pintar(i) {
     const p = lista[i], tipo = tipoDe(p);
-    fig.dataset.activo = i; fig.dataset.tipo = tipo;
-    botones.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
-    medios.forEach((m, k) => m.classList.toggle("activo", k === i));
     const enl = el("div", "enlaces");
     if (p.repo) enl.append(enlace("Código ↗", p.repo));
     if (p.demo) enl.append(enlace("Jugar ↗", p.demo, "btn lleno"));
-    info.replaceChildren(el("p", "etiqueta", `${sec.nombre} · ${pad(i + 1)}/${pad(lista.length)}`), el("h3", null, p.titulo), el("p", "desc", p.descripcion), ...(enl.children.length ? [enl] : []));
+    info.replaceChildren(el("p", "etiqueta", p.bloqueado ? `${sec.nombre} · nivel bloqueado` : `${sec.nombre} · ${pad(i + 1)}/${pad(lista.length)}`), el("h3", null, p.titulo), el("p", "desc", p.descripcion), ...(enl.children.length ? [enl] : []));
     bPausa.hidden = bGrande.hidden = !p.video; bOtro.hidden = tipo !== "monstruo";
     tecs.replaceChildren(...(p.tecnologias?.length ? [chips(p.tecnologias)] : []));
-    if (fig.dataset.visible === "1") cargar(medios[i]);
+  }
+  let turno = 0;
+  function activar(i, primera) {
+    if (!primera && i === +fig.dataset.activo) return;
+    fig.dataset.activo = i; fig.dataset.tipo = tipoDe(lista[i]);
+    botones.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+    medios.forEach((m, k) => m.classList.toggle("activo", k === i));
     reproducir();
     fig.dispatchEvent(new CustomEvent("cambio", { detail: i }));
+    const mio = ++turno;
+    if (primera || quieto()) return pintar(i);
+    art.classList.add("cambiando");   // el texto se desvanece, cambia y vuelve a aparecer
+    setTimeout(() => { if (mio !== turno) return; pintar(i); art.classList.remove("cambiando"); }, 260);
   }
   fig.lista = lista; fig.medios = medios; fig.reproducir = reproducir;
-  activar(0);
+  activar(0, true);
 
   if (lista.length > 1) lado.append(selector);
   lado.append(info);
@@ -142,17 +153,19 @@ function construir() {
   portada.append(el("p", "saludo", "Hola, soy"), titulo3d("h1", PERFIL.nombre, "BRYAN\nNAVARRETE"), lema, el("p", "clase", PERFIL.clase), bajar);
   main.append(portada);
 
-  SECCIONES.forEach((s, k) => {
+  const ORDEN = ["movil", "web", "juegos", "sobre", "hacking"];   // orden de las partes (después de Inicio)
+  const partes = {};
+  SECCIONES.forEach(s => {
     const sec = el("section", "seccion"); sec.id = s.id;
-    sec.append(cabecera(k + 2, s.nombre, s.frase));
-    const lista = PROYECTOS.filter(p => p.categoria === s.categoria);
+    sec.append(cabecera(ORDEN.indexOf(s.id) + 2, s.nombre, s.frase));
+    const lista = s.bloqueado ? [{ ...s.bloqueado, categoria: s.categoria, bloqueado: true, tecnologias: HABILIDADES[s.categoria] || [] }] : PROYECTOS.filter(p => p.categoria === s.categoria);
     if (lista.length) sec.append(bloqueProyectos(s, lista));
-    main.append(sec);
+    partes[s.id] = sec;
   });
 
   // Sobre mí
   const sobre = el("section", "seccion"); sobre.id = "sobre";
-  sobre.append(cabecera(6, "Sobre mí", "Quién está detrás.", "SOBRE MÍ"));
+  sobre.append(cabecera(ORDEN.indexOf("sobre") + 2, "Sobre mí", "Quién está detrás.", "SOBRE MÍ"));
   const grid = el("div", "sobre"), foto = el("figure", "foto");
   if (PERFIL.foto) { const im = el("img"); im.src = PERFIL.foto; im.alt = "Foto de " + PERFIL.corto; foto.append(im); }
   else { foto.setAttribute("aria-label", "Foto pendiente"); foto.innerHTML = "<div><b>:)</b>Foto<br>pendiente</div>"; }
@@ -170,11 +183,12 @@ function construir() {
   const grupos = el("div", "grupos");
   TECNOLOGIAS.forEach(g => { const d = el("div", "grupo"); d.append(el("h3", null, g.grupo), chips(g.items)); grupos.append(d); });
   tx.append(datos, redes, grupos);
-  grid.append(foto, tx); sobre.append(grid); main.append(sobre);
+  grid.append(foto, tx); sobre.append(grid); partes.sobre = sobre;
+  ORDEN.forEach(id => partes[id] && main.append(partes[id]));
 
   // índice y pie
   const nav = document.getElementById("indice");
-  [["inicio", "Inicio"], ...SECCIONES.map(s => [s.id, s.nombre.charAt(0) + s.nombre.slice(1).toLowerCase()]), ["sobre", "Sobre mí"]]
+  [["inicio", "Inicio"], ...ORDEN.map(id => { const s = SECCIONES.find(x => x.id === id); return [id, s ? s.nombre.charAt(0) + s.nombre.slice(1).toLowerCase() : "Sobre mí"]; })]
     .forEach(([id, t], i) => { const a = el("a"); a.href = "#" + id; a.append(el("b", null, pad(i + 1)), t); nav.append(a); });
   const pie = document.getElementById("pie");
   pie.append(el("span", null, "© " + new Date().getFullYear() + " " + PERFIL.corto), enlace("Versión por capítulos", "capitulos.html", ""));
@@ -198,16 +212,16 @@ function videosAlVerse() {
 }
 
 function interfaz() {
-  const pausa = document.getElementById("pausa");
-  const pintar = () => { const c = raiz.classList.contains("calma"); pausa.setAttribute("aria-pressed", c); pausa.textContent = c ? "Animar" : "Pausar"; };
-  pausa.addEventListener("click", () => { raiz.classList.toggle("calma"); try { localStorage.setItem("pf-calma", raiz.classList.contains("calma") ? "1" : "0"); } catch (e) {} pintar(); });
-  pintar();
-  const barra = document.getElementById("avance");
-  const enlaces = [...document.querySelectorAll("#indice a")];
+  // menú en pantallas chicas
+  const cab = document.querySelector(".cab"), menu = document.getElementById("menu");
+  const abrirMenu = si => { cab.classList.toggle("abierto", si); menu.setAttribute("aria-expanded", si); menu.textContent = si ? "Cerrar" : "Menú"; };
+  menu.addEventListener("click", () => abrirMenu(!cab.classList.contains("abierto")));
+  document.getElementById("indice").addEventListener("click", e => { if (e.target.closest("a")) abrirMenu(false); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && cab.classList.contains("abierto")) { abrirMenu(false); menu.focus(); } });
+  addEventListener("click", e => { if (!cab.contains(e.target)) abrirMenu(false); });  const enlaces = [...document.querySelectorAll("#indice a")];
   const secciones = enlaces.map(a => document.querySelector(a.hash));
   const alMover = () => {
     const max = document.documentElement.scrollHeight - innerHeight;
-    barra.style.width = (max > 0 ? scrollY / max * 100 : 0) + "%";
     let activa = 0; secciones.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .4) activa = i; });
     enlaces.forEach((a, i) => a.setAttribute("aria-current", i === activa));
   };
@@ -406,11 +420,33 @@ function texturaTerminal() {
   } };
 }
 
+// pantalla de nivel bloqueado: candado pixel, "BLOQUEADO" y una barra de "aprendiendo" que se llena
+function texturaBloqueo() {
+  const cv = document.createElement("canvas"); cv.width = 1280; cv.height = 720;
+  const x = cv.getContext("2d"), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = ANISO;
+  const CANDADO = "..#####..|.##...##.|.#.....#.|.#.....#.|#########|####.####|###...###|####.####|####.####|#########";
+  let ultimo = -1;
+  function dibujar(n) {
+    x.setTransform(2, 0, 0, 2, 0, 0);
+    x.fillStyle = "#0f0f10"; x.fillRect(0, 0, 640, 360);
+    x.fillStyle = "#ff5a1f";
+    CANDADO.split("|").forEach((fila, y) => [...fila].forEach((c, k) => { if (c === "#") x.fillRect(284 + k * 8, 52 + y * 8, 8, 8); }));
+    x.textAlign = "center"; x.fillStyle = "#eceae3"; x.font = "bold 40px Silkscreen, monospace"; x.fillText("BLOQUEADO", 320, 200);
+    x.fillStyle = "#b9b7ae"; x.font = "18px Silkscreen, monospace"; x.fillText("aprendiendo" + ".".repeat(n % 4), 320, 236);
+    const llenos = n % 13;
+    for (let k = 0; k < 12; k++) { x.fillStyle = k < llenos ? "#ff5a1f" : "#2a2a2c"; x.fillRect(320 - 156 + k * 26, 262, 20, 12); }
+    tex.needsUpdate = true;
+  }
+  dibujar(12);
+  return { tex, update(t, q) { const n = q ? 12 : Math.floor(t / 260); if (n !== ultimo) { ultimo = n; dibujar(n); } } };
+}
+
 const cargador = new GLTFLoader(), cacheGLB = {};
 function cargarMonstruo(i) {
   return cacheGLB[i] ||= new Promise((ok, mal) => cargador.load(MONSTRUOS[i], g => {
-    const o = g.scene, caja = new THREE.Box3().setFromObject(o), t = caja.getSize(new THREE.Vector3()), c = caja.getCenter(new THREE.Vector3());
-    const s = 2 / t.y; o.scale.setScalar(s); o.position.set(-c.x * s, -caja.min.y * s - 1, -c.z * s);
+    // caja precisa (true): son modelos con esqueleto y la caja rápida mide unas 4 veces menos
+    const o = g.scene, caja = new THREE.Box3().setFromObject(o, true), t = caja.getSize(new THREE.Vector3()), c = caja.getCenter(new THREE.Vector3());
+    const s = Math.min(2 / t.y, 1.3 / Math.max(t.x, t.z)); o.scale.setScalar(s);   // alto 2 y ancho máx. 1.3, como el teléfono o.position.set(-c.x * s, -caja.min.y * s - 1, -c.z * s);
     const envol = new THREE.Group(); envol.add(o); ok(envol);
   }, undefined, mal));
 }
@@ -422,13 +458,14 @@ function vistaObjeto(fig) {
   const cam = new THREE.PerspectiveCamera(24, 1, .1, 100);
   const pivote = new THREE.Group(); scene.add(pivote);
   const tel = tipos.includes("telefono") ? telefono() : null;
-  const mon = tipos.some(t => t === "pantalla" || t === "terminal") ? monitor() : null;
+  const mon = tipos.some(t => t === "pantalla" || t === "terminal" || t === "bloqueado") ? monitor() : null;
+  const bloqueo = tipos.includes("bloqueado") ? texturaBloqueo() : null;
   const terminal = tipos.includes("terminal") ? texturaTerminal() : null;
   [tel, mon].forEach(d => { if (d) { pivote.add(d.grupo); d.espera = reposo(d.aspecto, "CARGANDO"); } });
   let plato = null, giro = null;
   if (tipos.includes("monstruo")) {
     plato = new THREE.Group(); pivote.add(plato);
-    const disco = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.15, .1, 10), CUERPO()); disco.position.y = -1.05; plato.add(disco);
+    const disco = new THREE.Mesh(new THREE.CylinderGeometry(.8, .84, .08, 10), CUERPO()); disco.position.y = -1.05; plato.add(disco);
     giro = new THREE.Group(); plato.add(giro);
   }
   const dispositivo = i => tipos[i] === "telefono" ? tel : tipos[i] === "monstruo" ? null : mon;
@@ -446,17 +483,29 @@ function vistaObjeto(fig) {
   function activar(i) {
     const primera = activo < 0, t = tipos[i], d = dispositivo(i); activo = i;
     if (tel) tel.grupo.visible = t === "telefono";
-    if (mon) mon.grupo.visible = t === "pantalla" || t === "terminal";
+    if (mon) mon.grupo.visible = t === "pantalla" || t === "terminal" || t === "bloqueado";
     if (plato) plato.visible = t === "monstruo";
     if (d) {
-      d.pantalla.material.map = t === "terminal" ? terminal.tex : (texs[i] && medios[i].readyState >= 2 ? texs[i] : d.espera);
+      d.pantalla.material.map = t === "terminal" ? terminal.tex : t === "bloqueado" ? bloqueo.tex : (texs[i] && medios[i].readyState >= 2 ? texs[i] : d.espera);
       d.pantalla.material.needsUpdate = true;
     }
-    meta = d ? d.dims : { w: 2.5, h: 2.5 }; base = d ? d.base : 0;
-    if (primera) { dims = { ...meta }; ry = base; }   // al cambiar de proyecto no gira: solo cambia el contenido
+    meta = d ? d.dims : { w: 1.7, h: 2.35 }; base = d ? d.base : 0;
+    if (primera) { dims = { ...meta }; ry = base; }
   }
   activar(+fig.dataset.activo || 0);
-  fig.addEventListener("cambio", e => activar(e.detail));
+  // Cambio suave: la pantalla se oscurece y el modelo baja un poco; a la mitad cambia el contenido y vuelve.
+  // Si cambia el tipo de modelo (monitor y monstruos), el modelo se encoge hasta desaparecer y crece el nuevo.
+  const DURACION = 720;
+  let trans = null;
+  fig.addEventListener("cambio", e => {
+    const i = e.detail;
+    if (i === activo && !trans) return;
+    if (quieto()) { trans = null; return activar(i); }
+    if (trans && trans.cambiado) { activar(i); return; }
+    if (trans) { trans.destino = i; trans.salto = dispositivo(i) !== dispositivo(activo); return; }
+    trans = { t0: performance.now(), destino: i, cambiado: false, salto: dispositivo(i) !== dispositivo(activo) };
+  });
+  const suave = k => k * k * (3 - 2 * k);
 
   // arrastrar para girar
   let arrastre = 0, extra = 0, desde = null;
@@ -479,10 +528,21 @@ function vistaObjeto(fig) {
       extra = lerp(extra, arrastre, .2);
       const objY = base + extra + (q ? 0 : c * .6 + puntero.x * .16), objX = q ? 0 : c * -.14 + puntero.y * .08;
       ry = q ? objY : lerp(ry, objY, .09); rx = lerp(rx, objX, .09);
+      let escala = 1, luz = 1, baja = 0;
+      if (trans) {
+        const k = clamp((performance.now() - trans.t0) / DURACION);
+        if (k >= .5 && !trans.cambiado) { trans.cambiado = true; activar(trans.destino); if (trans.salto) dims = { ...meta }; }
+        const f = suave(Math.sin(k * Math.PI));
+        escala = 1 - f * (trans.salto ? .999 : .06); luz = 1 - f; baja = trans.salto ? 0 : f * .06 * dims.h;
+        if (k >= 1) trans = null;
+      }
+      [tel, mon].forEach(d => d && d.pantalla.material.color.setScalar(luz));
+      pivote.scale.setScalar(escala);
       pivote.rotation.set(rx, ry, 0);
-      pivote.position.y = q ? 0 : Math.sin(t * .0011) * .035 * dims.h;
+      pivote.position.y = (q ? 0 : Math.sin(t * .0011) * .035 * dims.h) - baja;
       if (giro && !q) giro.rotation.y = t * .0005;
       if (terminal && tipos[activo] === "terminal") terminal.update(t, q);
+      if (bloqueo && tipos[activo] === "bloqueado") bloqueo.update(t, q);
     }
   };
 }
@@ -534,3 +594,45 @@ if (location.hash.length > 1) { try { document.querySelector(location.hash)?.scr
 interfaz();
 videosAlVerse();
 iniciar3D();
+/* ===== Comecocos: avance del scroll arriba (diseño provisional) ===== */
+function comecocos() {
+  const caja = document.getElementById("comecocos"), puntos = document.getElementById("puntos"), coco = document.getElementById("coco");
+  if (!caja) return;
+  const ABIERTA = "...#####...|..#######..|.#####.###.|######.....|#####......|####.......|#####......|######.....|.#########.|..#######..|...#####...";
+  const CERRADA = "...#####...|..#######..|.#####.###.|###########|###########|###########|###########|###########|.#########.|..#######..|...#####...";
+  const svg = (dib, cls) => {
+    let r = "";
+    dib.split("|").forEach((fila, y) => [...fila].forEach((c, x) => { if (c === "#") r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+    return `<svg class="${cls}" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor">${r}</svg>`;
+  };
+  coco.innerHTML = svg(ABIERTA, "abierta") + svg(CERRADA, "cerrada");
+  const TAM = 22, PASO = 20;
+  let lista = [], ancho = 0, ultimo = scrollY, atras = false, parar = 0;
+  function armar() {
+    ancho = caja.clientWidth;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    // puntos grandes donde empieza cada sección
+    const grandes = [...document.querySelectorAll(".seccion")].map(s => clamp((s.getBoundingClientRect().top + scrollY) / max) * (ancho - TAM) + TAM / 2);
+    puntos.replaceChildren(); lista = [];
+    for (let x = TAM + PASO / 2; x < ancho; x += PASO) {
+      if (grandes.some(g => Math.abs(g - x) < PASO * .75)) continue;
+      const i = el("i"); i.style.left = x + "px"; puntos.append(i); lista.push({ i, x });
+    }
+    grandes.forEach(x => { const i = el("i", "grande"); i.style.left = x + "px"; puntos.append(i); lista.push({ i, x }); });
+    mover();
+  }
+  function mover() {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const p = max > 0 ? clamp(scrollY / max) : 0, x = p * (ancho - TAM);
+    if (scrollY !== ultimo) atras = scrollY < ultimo;   // mira hacia donde vas
+    ultimo = scrollY;
+    coco.style.transform = `translateX(${x}px)` + (atras ? " scaleX(-1)" : "");
+    lista.forEach(d => d.i.classList.toggle("comido", d.x < x + TAM / 2));
+    coco.classList.add("comiendo"); clearTimeout(parar); parar = setTimeout(() => coco.classList.remove("comiendo"), 180);
+  }
+  addEventListener("scroll", mover, { passive: true });
+  addEventListener("resize", armar);
+  addEventListener("load", armar);
+  armar();
+}
+comecocos();
