@@ -1,4 +1,9 @@
 // EDITA ESTE ARCHIVO: tus datos, habilidades y proyectos.
+
+// === CV ===  CAMBIA AQUÍ el enlace público de tu CV (Canva). Se usa en el botón «CV» junto al correo (Sobre mí).
+// TODO_CV_URL: reemplaza el valor de abajo por la URL pública final (https://www.canva.com/design/...).
+const CV_URL = "https://www.canva.com/TODO_CV_URL";
+
 const PERFIL = {
   nombre: "Bryan Ivan Navarrete Canche",
   corto: "Bryan Navarrete",
@@ -9,7 +14,8 @@ const PERFIL = {
   links: [
     { texto: "GitHub", url: "https://github.com/Navah-k12", icono: "icons/github_dark.svg" },
     { texto: "LinkedIn", url: "https://www.linkedin.com/in/bryan-navarrete-46128134b", icono: "icons/linkedin.svg" },
-    { texto: "Correo", url: "mailto:navahca21@gmail.com", icono: "icons/gmail.svg" }
+    { texto: "Correo", url: "mailto:navahca21@gmail.com", icono: "icons/gmail.svg" },
+    ...(CV_URL.includes("TODO_CV_URL") ? [] : [{ texto: "CV", url: CV_URL }]) // el botón CV aparece cuando pones la URL real
   ],
   educacion: [
     { titulo: "Ingeniería en Desarrollo y Gestión de Software (cursando)", lugar: "Universidad Tecnológica de Cancún", periodo: "2025 – 2027" },
@@ -21,10 +27,6 @@ const PERFIL = {
     "Presencial: Cancún, México",
     "Remoto"
   ],
-  certificaciones: [
-    "NDG Linux Essentials (Partner: NDG)",
-    "Crear contenido digital, comunicarse y colaborar en línea"
-  ],
   blandas: ["Trabajo colaborativo", "Resiliencia técnica", "Comunicación técnica clara", "Apertura a la retroalimentación"],
   herramientas: ["Figma", "Lucidchart", "Android Studio", "Visual Studio Code", "Git", "GitHub", "Insomnia", "Linux (Ubuntu)"]
 };
@@ -33,7 +35,7 @@ const PERFIL = {
 const HABILIDADES = {
   "Web": ["JavaScript", "TypeScript", "HTML / CSS", "MySQL Server", "Prisma ORM", "Insomnia", "PWA"],
   "Móvil": ["Kotlin", "Jetpack Compose", "Android Studio"],
-  "Ciberseguridad": ["Linux (Ubuntu)", "NDG Linux Essentials", "Seguridad en aplicaciones web"],
+  "Ciberseguridad": ["Linux (Ubuntu)", "Seguridad en aplicaciones web"],
   "Juegos y 3D": ["Unity", "C#", "Modelado low-poly"]
 };
 
@@ -75,13 +77,13 @@ const TECNOLOGIAS = [
   { grupo: "Bases de datos", items: ["MySQL", "SQL Server"] },
   { grupo: "Herramientas", items: ["Git", "GitHub", "Docker", "Android Studio", "VS Code", "Blender", "Figma"] },
   { grupo: "Sistemas", items: ["Ubuntu", "Windows"] },
-  { grupo: "Inteligencia artificial", items: ["Claude Code", "Gemini", "Open Code"] }
+  { grupo: "Inteligencia artificial", items: ["Hermes", "Claude Code", "Gemini", "Open Code"] }
 ];
 
 // Texto de "Sobre mí"
 const SOBRE_MI = "Hola, soy Bryan Navarrete. Me gusta el ámbito relacionado con las tecnologías, escuchar música mientras trabajo o realizo mis actividades diarias, hacer deporte e ir a la playa. En mis tiempos libres trabajo en proyectos personales, como videojuegos o apps móviles y web, para alcanzar mis metas. No temo adaptarme a nuevos aprendizajes para seguir avanzando.";
 
 // Iconos de las tecnologías (skillicons.dev en icons/sk/; los que no existen allí, de svgl.app en icons/)
-const ICONOS = {".NET": "icons/sk/dotnet.svg", "C#": "icons/sk/cs.svg", "Kotlin": "icons/sk/kotlin.svg", "JavaScript": "icons/sk/js.svg", "TypeScript": "icons/sk/ts.svg", "HTML / CSS": "icons/sk/html.svg", "Jetpack Compose": "icons/sk/kotlin.svg", "Unity": "icons/sk/unity.svg", "Prisma ORM": "icons/sk/prisma.svg", "MySQL": "icons/sk/mysql.svg", "SQL Server": "icons/sql-server.svg", "Git": "icons/sk/git.svg", "GitHub": "icons/sk/github.svg", "Android Studio": "icons/sk/androidstudio.svg", "VS Code": "icons/sk/vscode.svg", "Blender": "icons/sk/blender.svg", "Figma": "icons/sk/figma.svg", "Ubuntu": "icons/sk/ubuntu.svg", "Windows": "icons/sk/windows.svg", "Claude Code": "icons/claude-code.svg", "Gemini": "icons/gemini.svg", "Open Code": "icons/opencode-dark.svg",
+const ICONOS = {".NET": "icons/sk/dotnet.svg", "C#": "icons/sk/cs.svg", "Kotlin": "icons/sk/kotlin.svg", "JavaScript": "icons/sk/js.svg", "TypeScript": "icons/sk/ts.svg", "HTML / CSS": "icons/sk/html.svg", "Jetpack Compose": "icons/sk/kotlin.svg", "Unity": "icons/sk/unity.svg", "Prisma ORM": "icons/sk/prisma.svg", "MySQL": "icons/sk/mysql.svg", "SQL Server": "icons/sql-server.svg", "Git": "icons/sk/git.svg", "GitHub": "icons/sk/github.svg", "Android Studio": "icons/sk/androidstudio.svg", "VS Code": "icons/sk/vscode.svg", "Blender": "icons/sk/blender.svg", "Figma": "icons/sk/figma.svg", "Ubuntu": "icons/sk/ubuntu.svg", "Windows": "icons/sk/windows.svg", "Hermes": "icons/hermes.svg", "Claude Code": "icons/claude-code.svg", "Gemini": "icons/gemini.svg", "Open Code": "icons/opencode-dark.svg",
   // Etiquetas de proyectos (iconos de svgl.app). Las que no tienen icono se muestran solo con texto.
   ".NET 10": "icons/dotnet.svg", "React": "icons/react_dark.svg", "Tailwind": "icons/tailwindcss.svg", "JWT": "icons/jwt.svg", "Cloudinary": "icons/cloudinary.svg", "Docker": "icons/docker.svg", "GitHub Actions": "icons/github_dark.svg", "Firebase Auth": "icons/firebase.svg", "Firestore": "icons/firebase.svg", "Room": "icons/android-icon.svg", "Ktor": "icons/jetbrains.svg", "NestJS": "icons/nestjs.svg", "PostgreSQL": "icons/postgresql.svg", "Canvas": "icons/html5.svg", "HTML": "icons/html5.svg"};

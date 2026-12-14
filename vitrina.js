@@ -175,8 +175,7 @@ function construir() {
   const bloque = (t, items) => { const d = el("div"); d.append(el("h3", null, t)); const ul = el("ul"); items.forEach(x => ul.append(x)); d.append(ul); return d; };
   datos.append(
     bloque("Educación", PERFIL.educacion.map(e => { const li = el("li", null, e.titulo); li.append(el("small", null, `${e.lugar} · ${e.periodo}`)); return li; })),
-    bloque("Disponibilidad", PERFIL.disponibilidad.map(x => el("li", null, x))),
-    bloque("Certificaciones", PERFIL.certificaciones.map(x => el("li", null, x)))
+    bloque("Disponibilidad", PERFIL.disponibilidad.map(x => el("li", null, x)))
   );
   const redes = el("div", "redes");
   PERFIL.links.forEach(l => { const a = enlace(l.texto, l.url); if (l.icono) { const i = el("img"); i.src = l.icono; i.alt = ""; a.prepend(i); } redes.append(a); });
@@ -191,7 +190,7 @@ function construir() {
   [["inicio", "Inicio"], ...ORDEN.map(id => { const s = SECCIONES.find(x => x.id === id); return [id, s ? s.nombre.charAt(0) + s.nombre.slice(1).toLowerCase() : "Sobre mí"]; })]
     .forEach(([id, t], i) => { const a = el("a"); a.href = "#" + id; a.append(el("b", null, pad(i + 1)), t); nav.append(a); });
   const pie = document.getElementById("pie");
-  pie.append(el("span", null, "© " + new Date().getFullYear() + " " + PERFIL.corto), enlace("Versión por capítulos", "capitulos.html", ""));
+  pie.append(el("span", null, "© " + new Date().getFullYear() + " " + PERFIL.corto));
 
   escribirLema(lemaTxt);
 }
@@ -442,12 +441,19 @@ function texturaBloqueo() {
 }
 
 const cargador = new GLTFLoader(), cacheGLB = {};
+const PLATO_R = .8, MONS_ALTO = 2, MONS_BASE = -1;   // radio del plato, alto del monstruo y altura de sus pies (el plato está en y = -1.05)
 function cargarMonstruo(i) {
   return cacheGLB[i] ||= new Promise((ok, mal) => cargador.load(MONSTRUOS[i], g => {
-    // caja precisa (true): son modelos con esqueleto y la caja rápida mide unas 4 veces menos
-    const o = g.scene, caja = new THREE.Box3().setFromObject(o, true), t = caja.getSize(new THREE.Vector3()), c = caja.getCenter(new THREE.Vector3());
-    const s = Math.min(2 / t.y, 1.3 / Math.max(t.x, t.z)); o.scale.setScalar(s);   // alto 2 y ancho máx. 1.3, como el teléfono o.position.set(-c.x * s, -caja.min.y * s - 1, -c.z * s);
-    const envol = new THREE.Group(); envol.add(o); ok(envol);
+    // Normaliza cualquier modelo: mide su caja (precisa: tienen esqueleto), lo escala para que mida MONS_ALTO de alto y
+    // su giro quepa en el plato, y lo centra en X/Z con los pies en MONS_BASE. Se escala el envoltorio, no el modelo.
+    const o = g.scene; o.updateMatrixWorld(true);
+    const caja = new THREE.Box3().setFromObject(o, true), t = caja.getSize(new THREE.Vector3()), c = caja.getCenter(new THREE.Vector3());
+    const radio = Math.hypot(t.x, t.z) / 2 || 1;   // radio de giro alrededor del centro
+    const s = Math.min(MONS_ALTO / (t.y || 1), (PLATO_R * .95) / radio);
+    const envol = new THREE.Group(); envol.add(o);
+    envol.scale.setScalar(s);
+    envol.position.set(-c.x * s, MONS_BASE - caja.min.y * s, -c.z * s);
+    const raiz = new THREE.Group(); raiz.add(envol); ok(raiz);
   }, undefined, mal));
 }
 
@@ -479,7 +485,7 @@ function vistaObjeto(fig) {
   const poner = k => cargarMonstruo(k).then(m => { giro.clear(); giro.add(m); }).catch(() => {});
   fig.addEventListener("siguiente", () => { monstruo = (monstruo + 1) % MONSTRUOS.length; poner(monstruo); });
 
-  let dims = { w: 1, h: 1 }, meta = dims, base = 0, rx = 0, ry = 0;
+  let dims = { w: 1, h: 1, p: 0 }, meta = dims, base = 0, rx = 0, ry = 0;
   function activar(i) {
     const primera = activo < 0, t = tipos[i], d = dispositivo(i); activo = i;
     if (tel) tel.grupo.visible = t === "telefono";
@@ -489,7 +495,7 @@ function vistaObjeto(fig) {
       d.pantalla.material.map = t === "terminal" ? terminal.tex : t === "bloqueado" ? bloqueo.tex : (texs[i] && medios[i].readyState >= 2 ? texs[i] : d.espera);
       d.pantalla.material.needsUpdate = true;
     }
-    meta = d ? d.dims : { w: 1.7, h: 2.35 }; base = d ? d.base : 0;
+    meta = d ? d.dims : { w: 1.7, h: 2.4, p: PLATO_R }; base = d ? d.base : 0;
     if (primera) { dims = { ...meta }; ry = base; }
   }
   activar(+fig.dataset.activo || 0);
@@ -521,8 +527,9 @@ function vistaObjeto(fig) {
     update(t, r, H) {
       const q = quieto(), aspecto = r.width / r.height, tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
       if (tipos[activo] === "monstruo" && !pedido) { pedido = true; poner(0); }
-      dims.w = lerp(dims.w, meta.w, .1); dims.h = lerp(dims.h, meta.h, .1);
-      cam.position.set(0, 0, Math.max((dims.h / 2) / tan, (dims.w / 2) / (tan * aspecto)) * 1.12);
+      dims.w = lerp(dims.w, meta.w, .1); dims.h = lerp(dims.h, meta.h, .1); dims.p = lerp(dims.p, meta.p || 0, .1);
+      // distancia para que quepa entero (alto y ancho, según el aspecto del recuadro) con ~15 % de margen; + profundidad del modelo que gira
+      cam.position.set(0, 0, Math.max((dims.h / 2) / tan, (dims.w / 2) / (tan * aspecto)) * 1.15 + dims.p);
       const c = clamp(((r.top + r.height / 2) - H / 2) / H, -1, 1);
       if (desde === null) arrastre *= .94;
       extra = lerp(extra, arrastre, .2);
