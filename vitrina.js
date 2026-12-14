@@ -179,10 +179,19 @@ function construir() {
   );
   const redes = el("div", "redes");
   PERFIL.links.forEach(l => { const a = enlace(l.texto, l.url); if (l.icono) { const i = el("img"); i.src = l.icono; i.alt = ""; a.prepend(i); } redes.append(a); });
-  const grupos = el("div", "grupos");
-  TECNOLOGIAS.forEach(g => { const d = el("div", "grupo"); d.append(el("h3", null, g.grupo), chips(g.items)); grupos.append(d); });
-  tx.append(datos, redes, grupos);
-  grid.append(foto, tx); sobre.append(grid); partes.sobre = sobre;
+  tx.append(datos, redes);
+  grid.append(foto, tx); sobre.append(grid);
+  // Habilidades y tecnologías: tarjetas numeradas, una por grupo, a todo el ancho debajo del perfil
+  const hab = el("div", "habilidades"), grupos = el("div", "grupos");
+  hab.append(el("h3", "hab-titulo", "Habilidades y tecnologías"), grupos);
+  const tarjeta = (n, nombre, nodo, cuenta) => {
+    const d = el("div", "grupo"), h = el("h3"), num = el("b", null, pad(n));
+    h.append(num, nombre, el("span", "cuenta", String(cuenta)));
+    d.append(h, nodo); grupos.append(d);
+  };
+  TECNOLOGIAS.forEach((g, i) => tarjeta(i + 1, g.grupo, chips(g.items), g.items.length));
+  tarjeta(TECNOLOGIAS.length + 1, "Habilidades blandas", chips(PERFIL.blandas), PERFIL.blandas.length);
+  sobre.append(hab); partes.sobre = sobre;
   ORDEN.forEach(id => partes[id] && main.append(partes[id]));
 
   // índice y pie

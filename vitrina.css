@@ -93,20 +93,34 @@ main,.pie{position:relative;z-index:1}
 
 /* sobre mí */
 .sobre{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:5vw;align-items:start;padding-top:2vh}
-.foto{margin:0;aspect-ratio:4/5;border:var(--borde);box-shadow:8px 8px 0 var(--tinta);background:
+.foto{margin:0;aspect-ratio:1/1;border:var(--borde);box-shadow:8px 8px 0 var(--tinta);background:
   repeating-linear-gradient(45deg, transparent 0 10px, rgba(236,235,229,.05) 10px 20px), var(--papel);display:grid;place-items:center;text-align:center;font:14px/1.8 var(--pixel);color:var(--gris)}
 .foto img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 .foto b{display:block;font-size:40px;color:var(--tinta)}
 .sobre-texto>p{margin:0 0 18px;font-size:17px;color:var(--suave)}
 .lema-cita{margin:0 0 28px;padding:14px 18px;border-left:6px solid var(--acento);font:16px/1.6 var(--pixel);background:rgba(255,255,255,.04)}
 .datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin:0 0 28px}
-.datos h3,.grupo h3{font:13px var(--pixel);color:var(--gris);margin:0 0 8px;letter-spacing:.06em}
+.datos h3{font:13px var(--pixel);color:var(--gris);margin:0 0 8px;letter-spacing:.06em}
 .datos ul{list-style:none;margin:0;padding:0}
 .datos li{margin:0 0 6px}
 .datos small{display:block;color:var(--gris)}
 .redes{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 30px}
-.grupos{display:grid;gap:16px}
-.grupo .tecs{justify-content:flex-start}
+/* habilidades y tecnologías: tarjetas numeradas */
+.habilidades{margin-top:9vh}
+.hab-titulo{display:flex;align-items:center;gap:16px;margin:0 0 26px;font:clamp(15px,1.6vw,20px) var(--pixel);letter-spacing:.08em;color:var(--tinta);text-transform:uppercase}
+.hab-titulo::before{content:"";width:14px;height:14px;background:var(--acento);flex:none}
+.hab-titulo::after{content:"";flex:1;height:2px;background:var(--linea)}
+.grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.grupo{position:relative;padding:18px 20px 22px;border:2px solid var(--linea);background:rgba(13,13,14,.88);box-shadow:6px 6px 0 var(--linea);transition:border-color .2s ease, box-shadow .2s ease, transform .2s ease}
+.grupo:hover{border-color:var(--tinta);box-shadow:6px 6px 0 var(--acento);transform:translate(-2px,-2px)}
+.grupo h3{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding-bottom:12px;border-bottom:2px solid var(--linea);font:13px var(--pixel);letter-spacing:.08em;color:var(--tinta);text-transform:uppercase}
+.grupo h3 b{color:var(--acento);font-weight:400}
+.grupo .cuenta{margin-left:auto;padding:1px 7px;border:2px solid var(--linea);color:var(--gris);font-size:11px}
+.grupo .tecs{justify-content:flex-start;gap:10px}
+@media (min-width:1100px){.grupos{grid-template-columns:repeat(12,minmax(0,1fr))}.grupo:nth-child(-n+3){grid-column:span 4}.grupo:nth-child(4),.grupo:nth-child(5){grid-column:span 3}.grupo:nth-child(6){grid-column:span 6}.grupo:nth-child(7){grid-column:span 12}}
+.grupo .tecs li{font-size:14px;padding:6px 11px;gap:8px;border-width:2px}
+.grupo .tecs img{width:18px;height:18px}
+@media (prefers-reduced-motion: reduce){.grupo{transition:none}.grupo:hover{transform:none}}
 
 .pie{width:var(--ancho);margin:12vh auto 0;padding:24px 0 40px;border-top:2px solid var(--tinta);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font:12px var(--pixel);color:var(--gris)}
 
@@ -151,7 +165,6 @@ main,.pie{position:relative;z-index:1}
 .vista{gap:14px}
 .sobre{flex:1}
 .foto{position:sticky;top:120px}
-.grupos{grid-template-columns:repeat(auto-fit, minmax(240px, 1fr))}
 
 /* menú para pantallas chicas */
 .menu{display:none;margin-left:auto}

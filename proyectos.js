@@ -74,8 +74,8 @@ PROYECTOS.forEach(p => { if (p.video && !VIDEOS[p.categoria]) VIDEOS[p.categoria
 const TECNOLOGIAS = [
   { grupo: "Lenguajes", items: ["C#", "Kotlin", "JavaScript", "TypeScript", "HTML / CSS"] },
   { grupo: "Frameworks y motores", items: ["Jetpack Compose", ".NET", "Unity", "Prisma ORM"] },
-  { grupo: "Bases de datos", items: ["MySQL", "SQL Server"] },
   { grupo: "Herramientas", items: ["Git", "GitHub", "Docker", "Android Studio", "VS Code", "Blender", "Figma"] },
+  { grupo: "Bases de datos", items: ["MySQL", "SQL Server"] },
   { grupo: "Sistemas", items: ["Ubuntu", "Windows"] },
   { grupo: "Inteligencia artificial", items: ["Hermes", "Claude Code", "Gemini", "Open Code"] }
 ];
