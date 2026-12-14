@@ -527,7 +527,7 @@ function vistaObjeto(fig) {
     update(t, r, H) {
       const q = quieto(), aspecto = r.width / r.height, tan = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
       if (tipos[activo] === "monstruo" && !pedido) { pedido = true; poner(0); }
-      dims.w = lerp(dims.w, meta.w, .1); dims.h = lerp(dims.h, meta.h, .1); dims.p = lerp(dims.p, meta.p || 0, .1);
+      dims.w = lerp(dims.w, meta.w, .1); dims.h = lerp(dims.h, meta.h, .1); dims.p = lerp(dims.p || 0, meta.p || 0, .1);
       // distancia para que quepa entero (alto y ancho, según el aspecto del recuadro) con ~15 % de margen; + profundidad del modelo que gira
       cam.position.set(0, 0, Math.max((dims.h / 2) / tan, (dims.w / 2) / (tan * aspecto)) * 1.15 + dims.p);
       const c = clamp(((r.top + r.height / 2) - H / 2) / H, -1, 1);
