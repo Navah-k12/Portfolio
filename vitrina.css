@@ -22,7 +22,7 @@ main,.pie{position:relative;z-index:1}
 
 
 /* cabecera */
-.cab{position:fixed;top:30px;left:0;right:0;z-index:20;display:flex;align-items:center;gap:24px;
+.cab{position:fixed;top:34px;left:0;right:0;z-index:20;display:flex;align-items:center;gap:24px;
   padding:14px max(var(--margen), (100% - 1440px)/2);font-family:var(--pixel);font-size:13px;
   background:linear-gradient(var(--papel) 60%, transparent)}
 .marca{font-size:18px;font-weight:700;text-decoration:none;letter-spacing:.04em}
@@ -119,15 +119,15 @@ main,.pie{position:relative;z-index:1}
 .calma .cursor,.calma .bajar::after{animation:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* indicador de avance arriba: un comecocos que se come los puntos al bajar (diseño provisional) */
-.comecocos{position:fixed;left:var(--margen);right:var(--margen);top:6px;height:22px;z-index:30;pointer-events:none}
-.comecocos::before{content:"";position:fixed;left:0;right:0;top:0;height:30px;background:var(--papel)}
+/* indicador de avance arriba: una orca que se come los puntos al bajar */
+.comecocos{position:fixed;left:var(--margen);right:var(--margen);top:5px;height:26px;z-index:30;pointer-events:none}
+.comecocos::before{content:"";position:fixed;left:0;right:0;top:0;height:34px;background:var(--papel)}
 .puntos{position:absolute;inset:0}
-.puntos i{position:absolute;top:9px;width:4px;height:4px;margin-left:-2px;background:var(--suave);opacity:.7}
-.puntos i.grande{top:6px;width:10px;height:10px;margin-left:-5px;background:var(--acento);opacity:1}
+.puntos i{position:absolute;top:11px;width:4px;height:4px;margin-left:-2px;background:var(--suave);opacity:.7}
+.puntos i.grande{top:8px;width:10px;height:10px;margin-left:-5px;background:var(--acento);opacity:1}
 .puntos i.comido{visibility:hidden}
-#coco{position:absolute;top:0;left:0;width:22px;height:22px;color:#ffcf1f;will-change:transform}
-#coco svg{position:absolute;inset:0;width:100%;height:100%}
+#coco{position:absolute;top:0;left:0;width:58px;height:26px;will-change:transform}
+#coco img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;user-select:none}
 #coco .cerrada{opacity:0}
 #coco.comiendo .abierta{animation:boca-a .22s steps(1) infinite}
 #coco.comiendo .cerrada{animation:boca-c .22s steps(1) infinite}

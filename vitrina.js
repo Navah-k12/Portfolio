@@ -605,15 +605,9 @@ iniciar3D();
 function comecocos() {
   const caja = document.getElementById("comecocos"), puntos = document.getElementById("puntos"), coco = document.getElementById("coco");
   if (!caja) return;
-  const ABIERTA = "...#####...|..#######..|.#####.###.|######.....|#####......|####.......|#####......|######.....|.#########.|..#######..|...#####...";
-  const CERRADA = "...#####...|..#######..|.#####.###.|###########|###########|###########|###########|###########|.#########.|..#######..|...#####...";
-  const svg = (dib, cls) => {
-    let r = "";
-    dib.split("|").forEach((fila, y) => [...fila].forEach((c, x) => { if (c === "#") r += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
-    return `<svg class="${cls}" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor">${r}</svg>`;
-  };
-  coco.innerHTML = svg(ABIERTA, "abierta") + svg(CERRADA, "cerrada");
-  const TAM = 22, PASO = 20;
+  // la orca (pixel art de Bryan): dos cuadros, boca abierta y cerrada, mirando a la derecha; con scaleX(-1) mira hacia atrás
+  coco.innerHTML = ["abierta", "cerrada"].map(c => `<img class="${c}" src="icons/orca-${c}.png" alt="" width="58" height="26" draggable="false">`).join("");
+  const TAM = 58, PASO = 20;
   let lista = [], ancho = 0, ultimo = scrollY, atras = false, parar = 0;
   function armar() {
     ancho = caja.clientWidth;
