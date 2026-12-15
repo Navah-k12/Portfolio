@@ -181,9 +181,10 @@ function construir() {
   PERFIL.links.forEach(l => { const a = enlace(l.texto, l.url); if (l.icono) { const i = el("img"); i.src = l.icono; i.alt = ""; a.prepend(i); } redes.append(a); });
   tx.append(datos, redes);
   grid.append(foto, tx); sobre.append(grid);
-  // Habilidades y tecnologías: tarjetas numeradas, una por grupo, a todo el ancho debajo del perfil
+  // Habilidades y tecnologías: sección propia, antes de Sobre mí; tarjetas numeradas, una por grupo
   const hab = el("div", "habilidades"), grupos = el("div", "grupos");
-  hab.append(el("h3", "hab-titulo", "Habilidades y tecnologías"), grupos);
+  hab.append(titulo3d("h2", "Habilidades y tecnologías", "HABILIDADES\nY TECNOLOGÍAS"), grupos);
+  hab.classList.add("hab-cab");
   const tarjeta = (n, nombre, nodo, cuenta) => {
     const d = el("div", "grupo"), h = el("h3"), num = el("b", null, pad(n));
     h.append(num, nombre, el("span", "cuenta", String(cuenta)));
@@ -191,8 +192,9 @@ function construir() {
   };
   TECNOLOGIAS.forEach((g, i) => tarjeta(i + 1, g.grupo, chips(g.items), g.items.length));
   tarjeta(TECNOLOGIAS.length + 1, "Habilidades blandas", chips(PERFIL.blandas), PERFIL.blandas.length);
-  sobre.append(hab); partes.sobre = sobre;
-  ORDEN.forEach(id => partes[id] && main.append(partes[id]));
+  partes.sobre = sobre;
+  const habSec = el("section", "seccion"); habSec.id = "habilidades"; habSec.append(hab);
+  ORDEN.forEach(id => { if (id === "sobre") main.append(habSec); partes[id] && main.append(partes[id]); });
 
   // índice y pie
   const nav = document.getElementById("indice");

@@ -106,10 +106,8 @@ main,.pie{position:relative;z-index:1}
 .datos small{display:block;color:var(--gris)}
 .redes{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 30px}
 /* habilidades y tecnologías: tarjetas numeradas */
-.habilidades{margin-top:9vh}
-.hab-titulo{display:flex;align-items:center;gap:16px;margin:0 0 26px;font:clamp(15px,1.6vw,20px) var(--pixel);letter-spacing:.08em;color:var(--tinta);text-transform:uppercase}
-.hab-titulo::before{content:"";width:14px;height:14px;background:var(--acento);flex:none}
-.hab-titulo::after{content:"";flex:1;height:2px;background:var(--linea)}
+.habilidades{margin:0}
+.hab-cab>.titulo3d{height:clamp(190px, 30vh, 300px);margin-bottom:26px}
 .grupos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
 .grupo{position:relative;padding:18px 20px 22px;border:2px solid var(--linea);background:rgba(13,13,14,.88);box-shadow:6px 6px 0 var(--linea);transition:border-color .2s ease, box-shadow .2s ease, transform .2s ease}
 .grupo:hover{border-color:var(--tinta);box-shadow:6px 6px 0 var(--acento);transform:translate(-2px,-2px)}

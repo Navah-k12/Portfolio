@@ -1,8 +1,7 @@
 // EDITA ESTE ARCHIVO: tus datos, habilidades y proyectos.
 
-// === CV ===  CAMBIA AQUÍ el enlace público de tu CV (Canva). Se usa en el botón «CV» junto al correo (Sobre mí).
-// TODO_CV_URL: reemplaza el valor de abajo por la URL pública final (https://www.canva.com/design/...).
-const CV_URL = "https://www.canva.com/TODO_CV_URL";
+// === CV ===  PDF del CV (se abre en pestaña nueva desde el botón «CV» junto al correo, en Sobre mí). Para actualizarlo, reemplaza cv/CV_Bryan_Navarrete.pdf.
+const CV_URL = "cv/CV_Bryan_Navarrete.pdf";
 
 const PERFIL = {
   nombre: "Bryan Ivan Navarrete Canche",
@@ -15,7 +14,7 @@ const PERFIL = {
     { texto: "GitHub", url: "https://github.com/Navah-k12", icono: "icons/github_dark.svg" },
     { texto: "LinkedIn", url: "https://www.linkedin.com/in/bryan-navarrete-46128134b", icono: "icons/linkedin.svg" },
     { texto: "Correo", url: "mailto:navahca21@gmail.com", icono: "icons/gmail.svg" },
-    ...(CV_URL.includes("TODO_CV_URL") ? [] : [{ texto: "CV", url: CV_URL }]) // el botón CV aparece cuando pones la URL real
+    ...(CV_URL.includes("TODO_CV_URL") ? [] : [{ texto: "CV", url: CV_URL, icono: "icons/documento.svg" }]) // el botón CV aparece cuando pones la URL real
   ],
   educacion: [
     { titulo: "Ingeniería en Desarrollo y Gestión de Software (cursando)", lugar: "Universidad Tecnológica de Cancún", periodo: "2025 – 2027" },
@@ -33,7 +32,7 @@ const PERFIL = {
 
 // Tecnologías por sección. La clave debe coincidir con la categoría de los proyectos.
 const HABILIDADES = {
-  "Web": ["JavaScript", "TypeScript", "HTML / CSS", "MySQL Server", "Prisma ORM", "Insomnia", "PWA"],
+  "Web": ["JavaScript", "HTML / CSS", "MySQL Server", "Prisma ORM", "Insomnia", "PWA"],
   "Móvil": ["Kotlin", "Jetpack Compose", "Android Studio"],
   "Ciberseguridad": ["Linux (Ubuntu)", "Seguridad en aplicaciones web"],
   "Juegos y 3D": ["Unity", "C#", "Modelado low-poly"]
@@ -72,7 +71,7 @@ PROYECTOS.forEach(p => { if (p.video && !VIDEOS[p.categoria]) VIDEOS[p.categoria
 
 // Tecnologías agrupadas (sección "Tecnología")
 const TECNOLOGIAS = [
-  { grupo: "Lenguajes", items: ["C#", "Kotlin", "JavaScript", "TypeScript", "HTML / CSS"] },
+  { grupo: "Lenguajes", items: ["C#", "Kotlin", "JavaScript", "HTML / CSS"] },
   { grupo: "Frameworks y motores", items: ["Jetpack Compose", ".NET", "Unity", "Prisma ORM"] },
   { grupo: "Herramientas", items: ["Git", "GitHub", "Docker", "Android Studio", "VS Code", "Blender", "Figma"] },
   { grupo: "Bases de datos", items: ["MySQL", "SQL Server"] },
