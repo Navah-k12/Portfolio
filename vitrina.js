@@ -199,7 +199,7 @@ function construir() {
   [["inicio", "Inicio"], ...ORDEN.map(id => { const s = SECCIONES.find(x => x.id === id); return [id, s ? s.nombre.charAt(0) + s.nombre.slice(1).toLowerCase() : "Sobre mí"]; })]
     .forEach(([id, t], i) => { const a = el("a"); a.href = "#" + id; a.append(el("b", null, pad(i + 1)), t); nav.append(a); });
   const pie = document.getElementById("pie");
-  pie.append(el("span", null, "© " + new Date().getFullYear() + " " + PERFIL.corto), enlace("Versión escalera 3D", "escalera.html", ""));
+  pie.append(el("span", null, "© " + new Date().getFullYear() + " " + PERFIL.corto));
 
   escribirLema(lemaTxt);
 }
