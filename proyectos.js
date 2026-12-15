@@ -33,7 +33,7 @@ const PERFIL = {
 
 // Tecnologías por sección. La clave debe coincidir con la categoría de los proyectos.
 const HABILIDADES = {
-  "Web": ["JavaScript", "TypeScript", "HTML / CSS", "MySQL Server", "Prisma ORM", "Insomnia", "PWA"],
+  "Web": ["JavaScript", "HTML / CSS", "MySQL Server", "Prisma ORM", "Insomnia", "PWA"],
   "Móvil": ["Kotlin", "Jetpack Compose", "Android Studio"],
   "Ciberseguridad": ["Linux (Ubuntu)", "Seguridad en aplicaciones web"],
   "Juegos y 3D": ["Unity", "C#", "Modelado low-poly"]
@@ -72,7 +72,7 @@ PROYECTOS.forEach(p => { if (p.video && !VIDEOS[p.categoria]) VIDEOS[p.categoria
 
 // Tecnologías agrupadas (sección "Tecnología")
 const TECNOLOGIAS = [
-  { grupo: "Lenguajes", items: ["C#", "Kotlin", "JavaScript", "TypeScript", "HTML / CSS"] },
+  { grupo: "Lenguajes", items: ["C#", "Kotlin", "JavaScript", "HTML / CSS"] },
   { grupo: "Frameworks y motores", items: ["Jetpack Compose", ".NET", "Unity", "Prisma ORM"] },
   { grupo: "Herramientas", items: ["Git", "GitHub", "Docker", "Android Studio", "VS Code", "Blender", "Figma"] },
   { grupo: "Bases de datos", items: ["MySQL", "SQL Server"] },
